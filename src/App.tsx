@@ -1,0 +1,83 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { useState } from "react";
+import Layout from "./components/Layout";
+import ProfileForm from "./components/ProfileForm";
+import RiskAnalysis from "./components/RiskAnalysis";
+import PaymentGate from "./components/PaymentGate";
+import TransformationResult from "./components/TransformationResult";
+import AdminLogin from "./components/AdminLogin";
+import AdminDashboard from "./components/AdminDashboard";
+import WelcomePage from "./components/WelcomePage";
+import Signup from "./components/Signup";
+import Login from "./components/Login";
+import { PrivacyPolicy } from "./components/PrivacyPolicy";
+import { TermsOfService } from "./components/TermsOfService";
+import { AIAssistantWidget } from "./components/AIAssistantWidget";
+import { AIPopupTips } from "./components/AIPopupTips";
+import { AIProvider } from "./context/AIContext";
+import type { JobProfile, RiskProfile, TransformedJob } from "./types";
+
+export default function App() {
+  const [profile, setProfile] = useState<JobProfile | null>(null);
+  const [riskProfile, setRiskProfile] = useState<RiskProfile | null>(null);
+  const [transformedJob, setTransformedJob] = useState<TransformedJob | null>(null);
+
+  return (
+    <AIProvider>
+      <BrowserRouter>
+        <AIAssistantWidget />
+        <AIPopupTips />
+        <Routes>
+        <Route path="/" element={<WelcomePage />} />
+        <Route element={<Layout />}>
+          <Route 
+            path="/signup" 
+            element={<Signup />} 
+          />
+          <Route 
+            path="/login" 
+            element={<Login />} 
+          />
+          <Route 
+            path="/privacy" 
+            element={<PrivacyPolicy />} 
+          />
+          <Route 
+            path="/terms" 
+            element={<TermsOfService />} 
+          />
+          <Route 
+            path="/profile" 
+            element={<ProfileForm setProfile={setProfile} setRiskProfile={setRiskProfile} />} 
+          />
+          <Route 
+            path="/risk" 
+            element={<RiskAnalysis riskProfile={riskProfile} />} 
+          />
+          <Route 
+            path="/pay" 
+            element={<PaymentGate profile={profile} setTransformedJob={setTransformedJob} />} 
+          />
+          <Route 
+            path="/result" 
+            element={<TransformationResult transformedJob={transformedJob} />} 
+          />
+          <Route 
+            path="/admin/login" 
+            element={<AdminLogin />} 
+          />
+          <Route 
+            path="/admin/dashboard" 
+            element={<AdminDashboard />} 
+          />
+        </Route>
+      </Routes>
+      </BrowserRouter>
+    </AIProvider>
+  );
+}
