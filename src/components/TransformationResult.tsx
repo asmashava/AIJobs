@@ -29,11 +29,11 @@ export default function TransformationResult({
             </h3>
             <p className="text-slate-600 mb-1">
               <span className="font-medium text-slate-900">Institute:</span>{" "}
-              {transformedJob.recommendedTrainingInstitute || "Coursera.org"}
+              {transformedJob.recommendedTrainingInstitute || "Institute of Technology"}
             </p>
             <p className="text-slate-600">
               <span className="font-medium text-slate-900">Course:</span>{" "}
-              {transformedJob.course || "IBM Generative AI Engineering Professional Certificate"}
+              {transformedJob.course || "Generative AI Engineering Professional Certificate"}
             </p>
           </div>
         </div>

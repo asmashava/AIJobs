@@ -418,7 +418,7 @@ export default function WelcomePage() {
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 text-center mb-2">4. Learn</h3>
                 <p className="text-center text-slate-600 text-sm leading-relaxed">
-                   Get targeted Course & Tool recommendations for IBM / Coursera. Equip yourself with generative AI expertise securely.
+                   Get targeted Course & Tool recommendations for Institute of Technology / University. Equip yourself with generative AI expertise securely.
                 </p>
              </div>
           </div>
@@ -493,7 +493,7 @@ export default function WelcomePage() {
               </div>
               <h3 className="text-2xl font-bold mb-4 text-slate-900">Premium Paths</h3>
               <p className="text-slate-600 leading-relaxed">
-                Our custom transformation reports offer exact Coursera & IBM pathways worth thousands of dollars in career coaching—at a fraction of the cost.
+                Our custom transformation reports offer exact College & Institute of Technology pathways worth thousands of dollars in career coaching—at a fraction of the cost.
               </p>
             </div>
             
@@ -518,7 +518,7 @@ export default function WelcomePage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-16 relative z-10">
           <div className="flex-1 text-center md:text-left">
              <div className="inline-block px-3 py-1 bg-white/10 rounded-full text-xs font-bold mb-6 backdrop-blur-sm border-2 border-yellow-400">
-                Available on iOS and Android
+                Available on Mobile Devices
              </div>
              <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">Transform on the go</h2>
              <p className="text-slate-300 text-lg mb-10 max-w-lg mx-auto md:mx-0">
@@ -526,20 +526,18 @@ export default function WelcomePage() {
              </p>
              <div className="flex flex-wrap justify-center md:justify-start gap-4">
                 <a 
-                  href="https://play.google.com/store/games" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="transition-transform hover:scale-105"
+                  href="#" 
+                  className="transition-transform hover:scale-105 inline-flex items-center gap-2 bg-white text-slate-900 px-6 py-3 rounded-xl font-bold border-2 border-yellow-400 hover:bg-yellow-400 hover:text-white"
                 >
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" className="h-12 md:h-14 lg:h-16 w-auto" />
+                  <Smartphone size={20} />
+                  Download for Android
                 </a>
                 <a 
-                  href="https://www.apple.com/app-store/" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="transition-transform hover:scale-105"
+                  href="#" 
+                  className="transition-transform hover:scale-105 inline-flex items-center gap-2 bg-white text-slate-900 px-6 py-3 rounded-xl font-bold border-2 border-yellow-400 hover:bg-yellow-400 hover:text-white"
                 >
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="Download on the App Store" className="h-12 md:h-14 lg:h-16 w-auto" />
+                  <Smartphone size={20} />
+                  Download for iOS
                 </a>
              </div>
           </div>
@@ -566,9 +564,9 @@ export default function WelcomePage() {
 
           <div className="grid md:grid-cols-3 gap-8 text-left">
             {[
-              { text: "Discovered my data analyst role had an 80% risk. The recommended IBM GenAI course helped me transition to an AI Engineer in months.", name: "Sarah K.", loc: "Nairobi, KE" },
-              { text: "The personalized competency mapping saved me so much time. I knew exactly which Coursera certificates to pursue to stay relevant.", name: "David M.", loc: "Lagos, NG" },
-              { text: "Payment for the premium transformation path was seamless via GoTyme. Worth every single penny to future-proof myself.", name: "Amanda T.", loc: "Cape Town, ZA" }
+              { text: "Discovered my data analyst role had an 80% risk. The recommended Institute of Technology GenAI course helped me transition to an AI Engineer in months.", name: "Sarah K.", loc: "Nairobi, KE" },
+              { text: "The personalized competency mapping saved me so much time. I knew exactly which College certificates to pursue to stay relevant.", name: "David M.", loc: "Lagos, NG" },
+              { text: "Payment for the premium transformation path was seamless. Worth every single penny to future-proof myself.", name: "Amanda T.", loc: "Cape Town, ZA" }
             ].map((review, i) => (
               <div key={i} className="border-2 border-yellow-400 p-8 rounded-2xl shadow-sm bg-slate-50 relative group hover:bg-white hover:shadow-lg transition-all">
                 <div className="absolute top-6 right-8 text-6xl text-slate-200 font-serif leading-none group-hover:text-emerald-100">"</div>
@@ -587,7 +585,7 @@ export default function WelcomePage() {
           </div>
 
           <p className="text-xs text-slate-400 mt-12 max-w-2xl mx-auto leading-relaxed border-t border-slate-100 pt-6">
-            The customer reviews displayed on this page are collected from Trustpilot and reflect individual experiences with our AI transformation reports. These reviews are provided for informational purposes only.
+            The customer reviews displayed on this page are collected from independent review platforms and reflect individual experiences with our AI transformation reports. These reviews are provided for informational purposes only.
           </p>
         </div>
       </section>
@@ -599,9 +597,9 @@ export default function WelcomePage() {
             <div className="space-y-4">
                {[
                  { q: "Is the risk analysis really free?", a: "Yes, our core engine will calculate your AI automation risk profile and timeline completely free of charge." },
-                 { q: "How do I pay for the premium transformation path?", a: "We proudly support PayPal (USD) for international payments and GoTyme (ZAR) across South Africa and the SADC region." },
+                 { q: "How do I pay for the premium transformation path?", a: "We proudly support trusted online payment gateways for international payments (USD) and local platforms (ZAR) across South Africa and the SADC region." },
                  { q: "How is my data analyzed?", a: "We process your job title, competencies, and experience through cutting-edge Generative AI models updated with global market insights." },
-                 { q: "Can I do the recommended courses immediately?", a: "Absolutely. Our reports map direct links to recognized providers like Coursera and IBM so you can enroll the same day." }
+                 { q: "Can I do the recommended courses immediately?", a: "Absolutely. Our reports map direct links to recognized providers like University and Institute of Technology so you can enroll the same day." }
                ].map((item, i) => (
                  <div key={i} className="bg-white rounded-xl border-2 border-yellow-400 overflow-hidden">
                     <button 
@@ -629,15 +627,15 @@ export default function WelcomePage() {
             <div className="flex flex-wrap justify-center gap-8 md:gap-12 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
                <div className="flex flex-col items-center gap-2 group">
                  <Globe size={32} className="text-blue-500 mb-1" />
-                 <span className="text-xs font-bold">PayPal (USD)</span>
+                 <span className="text-xs font-bold">International (USD)</span>
                </div>
                <div className="flex flex-col items-center gap-2 group">
                  <Smartphone size={32} className="text-emerald-600 mb-1" />
-                 <span className="text-xs font-bold">GoTyme.co.za (ZAR)</span>
+                 <span className="text-xs font-bold">Local Gateway (ZAR)</span>
                </div>
                <div className="flex flex-col items-center gap-2 group">
                  <CreditCard size={32} className="text-blue-600 mb-1" />
-                 <span className="text-xs font-bold">Visa/Mastercard</span>
+                 <span className="text-xs font-bold">Credit/Debit Card</span>
                </div>
                <div className="flex flex-col items-center gap-2 group">
                  <Download size={32} className="text-slate-600 mb-1" />
@@ -653,7 +651,7 @@ export default function WelcomePage() {
             <div>
                <h4 className="text-white font-bold mb-6 text-lg">Company</h4>
                <ul className="space-y-3 text-sm font-medium">
-                 <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">About AIJobs</button></li>
+                 <li><button onClick={() => navigate('/about')} className="hover:text-red-500 transition-colors">About AIJobs</button></li>
                  <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">Kaziwai Technology</button></li>
                  <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">Partners</button></li>
                </ul>
@@ -661,15 +659,15 @@ export default function WelcomePage() {
             <div>
                <h4 className="text-white font-bold mb-6 text-lg">Support</h4>
                <ul className="space-y-3 text-sm font-medium">
-                 <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">Help Center</button></li>
-                 <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">Risk Methodologies</button></li>
+                 <li><button onClick={() => navigate('/help')} className="hover:text-red-500 transition-colors">Help Center</button></li>
+                 <li><button onClick={() => navigate('/methodologies')} className="hover:text-red-500 transition-colors">Risk Methodologies</button></li>
                  <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">Security</button></li>
                </ul>
             </div>
             <div>
                <h4 className="text-white font-bold mb-6 text-lg">Resources</h4>
                <ul className="space-y-3 text-sm font-medium">
-                 <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">Future Work Blog</button></li>
+                 <li><button onClick={() => navigate('/blog')} className="hover:text-red-500 transition-colors">Future Work Blog</button></li>
                  <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">AI Skill Tracker</button></li>
                </ul>
             </div>

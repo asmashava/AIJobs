@@ -107,7 +107,7 @@ export default function PayPalCheckout(props: Props) {
             }
           }}
           onError={() => {
-            setErrMsg("PayPal error occurred");
+            setErrMsg("Payment gateway error occurred");
           }}
           onCancel={() => {
             setErrMsg("Payment cancelled");

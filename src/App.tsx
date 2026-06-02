@@ -17,6 +17,11 @@ import Signup from "./components/Signup";
 import Login from "./components/Login";
 import { PrivacyPolicy } from "./components/PrivacyPolicy";
 import { TermsOfService } from "./components/TermsOfService";
+import { FutureWorkBlog } from "./components/FutureWorkBlog";
+import { RiskMethodologies } from "./components/RiskMethodologies";
+import { AboutAIJobs } from "./components/AboutAIJobs";
+import { HelpCenter } from "./components/HelpCenter";
+import UserDashboard from "./components/UserDashboard";
 import { AIAssistantWidget } from "./components/AIAssistantWidget";
 import { AIPopupTips } from "./components/AIPopupTips";
 import { AIProvider } from "./context/AIContext";
@@ -50,6 +55,26 @@ export default function App() {
           <Route 
             path="/terms" 
             element={<TermsOfService />} 
+          />
+          <Route 
+            path="/methodologies" 
+            element={<RiskMethodologies />} 
+          />
+          <Route 
+            path="/blog" 
+            element={<FutureWorkBlog />} 
+          />
+          <Route 
+            path="/about" 
+            element={<AboutAIJobs />} 
+          />
+          <Route 
+            path="/help" 
+            element={<HelpCenter />} 
+          />
+          <Route 
+            path="/dashboard" 
+            element={<UserDashboard />} 
           />
           <Route 
             path="/profile" 

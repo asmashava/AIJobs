@@ -1,7 +1,35 @@
-import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useState, useMemo } from "react";
+import { Navigate } from "react-router-dom";
 import type { JobProfile, TransformedJob } from "../types";
-import PayPalCheckout from "./PayPalCheckout";
+
+const SADC_COUNTRIES = [
+  "Angola", 
+  "Botswana", 
+  "Comoros", 
+  "Democratic Republic of the Congo (DRC)", 
+  "Eswatini (formerly Swaziland)", 
+  "Lesotho", 
+  "Madagascar", 
+  "Malawi", 
+  "Mauritius", 
+  "Mozambique", 
+  "Namibia", 
+  "Seychelles", 
+  "South Africa", 
+  "Tanzania", 
+  "Zambia", 
+  "Zimbabwe"
+];
+
+const ALL_COUNTRIES = [
+  // A brief list of common countries plus SADC for the dropdown, 
+  // actually let's just make a robust list or just SADC and 'Other/International' 
+  // The user said "Country: {Country Selection Dropdown}", we should probably include a comprehensive list or at least SADC + some major ones.
+  // We'll generate a decent list natively.
+  "United States", "United Kingdom", "Canada", "Australia",
+  ...SADC_COUNTRIES,
+  "India", "Germany", "France", "Japan", "China", "Brazil", "Nigeria", "Kenya", "Other"
+].sort();
 
 export default function PaymentGate({
   profile,
@@ -10,162 +38,81 @@ export default function PaymentGate({
   profile: JobProfile | null;
   setTransformedJob: (job: TransformedJob) => void;
 }) {
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [selectedGateway, setSelectedGateway] = useState<"paypal" | "gotyme" | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<string>("");
 
   if (!profile) {
     return <Navigate to="/" replace />;
   }
 
-  const handlePayPalSuccess = async (details: any) => {
-    setLoading(true);
-    try {
-      const response = await fetch("/api/transform", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profile, gateway: "paypal" }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch transformation");
-      }
-
-      const data = await response.json();
-      setTransformedJob(data);
-      navigate("/result");
-    } catch (error) {
-      console.error(error);
-      alert("Payment successful, but failed to generate transformation. Please contact support.");
-    } finally {
-      setLoading(false);
+  const handleSelectPayment = () => {
+    if (!selectedCountry) {
+      alert("Please select your country first.");
+      return;
     }
-  };
-
-  const handlePaymentSimulation = async () => {
-    if (!selectedGateway || selectedGateway === "paypal") return;
     
-    setLoading(true);
-
-    if (selectedGateway === "gotyme") {
-      try {
-        const payResponse = await fetch("/api/gotyme/paylink", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ profile }),
-        });
-        
-        const payData = await payResponse.json();
-        
-        if (payResponse.ok && payData.paylinkUrl) {
-          // If we successfully generated a live link, redirect to it!
-          window.location.href = payData.paylinkUrl;
-          return;
-        } else {
-          console.warn("GoTyme API failed (likely missing credentials), falling back to simulation.", payData);
-        }
-      } catch (error) {
-        console.error("Error creating GoTyme paylink", error);
-        // Fallback to simulation
-      }
-    }
-
-    // Simulate payment delay (fallback for when API keys are missing/invalid)
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    try {
-      const response = await fetch("/api/transform", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profile, gateway: selectedGateway }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch transformation");
-      }
-
-      const data = await response.json();
-      setTransformedJob(data);
-      navigate("/result");
-    } catch (error) {
-      console.error(error);
-      alert("Payment successful, but failed to generate transformation. Please contact support.");
-    } finally {
-      setLoading(false);
+    // Direct based on country
+    if (SADC_COUNTRIES.includes(selectedCountry)) {
+      window.location.href = "https://pay.ikhokha.com/kaziwai/productsandservices/kaziwai";
+    } else {
+      window.location.href = "https://www.paypal.com/ncp/payment/SVQY723YQ5JPS";
     }
   };
 
   return (
-    <div className="max-w-xl mx-auto mt-10">
-      <div className="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+    <div className="max-w-xl mx-auto my-12 px-4">
+      <div className="bg-white p-8 rounded-2xl shadow-xl border-2 border-slate-200">
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-slate-900">Unlock Transformation Path</h2>
-          <p className="text-slate-600 mt-2">
+          <h2 className="text-3xl font-extrabold text-[#D12B2E]">Unlock Transformation Path</h2>
+          <p className="text-slate-600 mt-2 font-medium">
             Choose your payment method to receive your personalized AI career transition plan.
           </p>
         </div>
 
-        <div className="space-y-4 mb-8">
-          {/* PayPal */}
-          <div
-            onClick={() => setSelectedGateway("paypal")}
-            className={`p-4 border rounded-lg cursor-pointer transition-all ${
-              selectedGateway === "paypal"
-                ? "border-blue-600 bg-blue-50 ring-1 ring-blue-600"
-                : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
-            }`}
-          >
-            <div className="flex justify-between items-center">
-              <div>
-                <h3 className="font-semibold text-slate-900">International Payments</h3>
-                <p className="text-sm text-slate-500">Currency: USD 20.00</p>
-              </div>
-              <div className="text-blue-600 font-bold italic text-xl tracking-tighter">PayPal</div>
+        <div className="space-y-8 mb-8">
+          {/* Cart Item Info */}
+          <div className="flex flex-col md:flex-row items-center gap-6 p-6 border-2 border-slate-100 rounded-xl bg-slate-50">
+            <div className="w-32 h-32 shrink-0 bg-white rounded-lg shadow-sm overflow-hidden border border-slate-200 flex items-center justify-center">
+              <img 
+                src="/ai_engineer.png" 
+                alt="Personal AI Transition Plan" 
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  // Fallback if image doesn't load
+                  (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=300&auto=format&fit=crop";
+                }}
+              />
             </div>
-            
-            {selectedGateway === "paypal" && (
-               <div className="mt-4 pt-4 border-t border-slate-200">
-                  <PayPalCheckout 
-                    amountCents={2000} 
-                    currency="USD"
-                    onSuccess={handlePayPalSuccess}
-                  />
-               </div>
-            )}
+            <div className="flex-1 text-center md:text-left">
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Personal AI Transition Plan</h3>
+              <p className="text-slate-500 text-sm mb-2">Comprehensive AI career transition strategy, customized for your background.</p>
+              <div className="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full">One-time payment</div>
+            </div>
           </div>
 
-          {/* GoTyme */}
-          <div
-            onClick={() => setSelectedGateway("gotyme")}
-            className={`p-4 border rounded-lg cursor-pointer transition-all ${
-              selectedGateway === "gotyme"
-                ? "border-blue-600 bg-blue-50 ring-1 ring-blue-600"
-                : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
-            }`}
-          >
-            <div className="flex justify-between items-center">
-              <div>
-                <h3 className="font-semibold text-slate-900">South Africa and SADC Region</h3>
-                <p className="text-sm text-slate-500">Currency: ZAR</p>
-              </div>
-              <div className="text-teal-600 font-bold text-lg">GoTyme.co.za</div>
-            </div>
+          <div className="space-y-4">
+            <label htmlFor="country" className="block text-sm font-bold text-slate-700">
+              Select Your Country
+            </label>
+            <select
+              id="country"
+              value={selectedCountry}
+              onChange={(e) => setSelectedCountry(e.target.value)}
+              className="w-full p-4 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D12B2E] focus:border-[#D12B2E] transition-colors appearance-none bg-white font-medium"
+            >
+              <option value="">-- Choose a country --</option>
+              {ALL_COUNTRIES.map(country => (
+                <option key={country} value={country}>{country}</option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {selectedGateway !== "paypal" && (
-          <button
-            onClick={handlePaymentSimulation}
-            disabled={!selectedGateway || loading}
-            className="w-full py-4 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            {loading ? "Processing..." : selectedGateway ? "Pay with GoTyme" : "Select a Payment Method"}
-          </button>
-        )}
-        
-        <p className="text-center text-xs text-slate-400 mt-4">
-          This is a direct payment simulation. Real systems would redirect to the respective gateway.
-        </p>
+        <button
+          onClick={handleSelectPayment}
+          className="w-full py-4 px-4 rounded-xl shadow-md text-lg font-bold text-white bg-black hover:bg-[#D12B2E] focus:outline-none focus:ring-4 focus:ring-slate-300 transition-colors duration-300"
+        >
+          Select Payment
+        </button>
       </div>
     </div>
   );
