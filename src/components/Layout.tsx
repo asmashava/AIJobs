@@ -35,7 +35,9 @@ export default function Layout() {
           <div className="flex justify-between items-center h-24">
             <Link to="/" state={{ skipSplash: true }} className="flex items-center gap-2 cursor-pointer group">
               <div className="w-10 h-10 bg-white border-2 border-yellow-400 rounded-full flex shrink-0 items-center justify-center p-1 shadow-sm group-hover:scale-105 transition-transform overflow-hidden">
-                  <img src="/kaziwai-logo.png" alt="Kaziwai" className="w-full h-full object-contain rounded-full" />
+                  <div className="w-full h-full bg-[#1A4D2E] text-[#A0D683] flex items-center justify-center rounded-full">
+                      <Handshake size="60%" />
+                  </div>
               </div>
               <div className="flex flex-col">
                 <span className="text-2xl font-extrabold text-emerald-900 tracking-tight leading-none group-hover:text-red-600 transition-colors">AIJobs</span>

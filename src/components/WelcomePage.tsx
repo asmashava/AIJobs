@@ -184,11 +184,9 @@ export default function WelcomePage() {
           className="w-32 h-32 mb-8 bg-white border-4 border-yellow-400 rounded-full flex shrink-0 items-center justify-center p-4 shadow-xl overflow-hidden"
           style={isSpinning ? { animation: 'spin 500ms linear 3' } : {}}
         >
-             <img 
-               src="/kaziwai-logo.png" 
-               alt="Kaziwai" 
-               className="w-full h-full object-contain rounded-full"
-             />
+             <div className="w-full h-full bg-[#1A4D2E] text-[#A0D683] flex items-center justify-center rounded-full">
+               <Handshake size="60%" />
+             </div>
         </div>
         <h1 className="text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">AI Jobs</h1>
         <p className="text-xl text-emerald-800 font-bold border-2 border-yellow-400 px-8 py-3 rounded-full shadow-sm bg-emerald-50 mb-8">Transform with Kaziwai</p>
@@ -213,7 +211,9 @@ export default function WelcomePage() {
           <div className="flex justify-between items-center h-20">
             <div className="flex items-center gap-2 cursor-pointer group" onClick={() => { scrollToTop(); navigate('/', { state: { skipSplash: true } }); setShowSplash(false); setSplashCompleted(true); }}>
               <div className="w-10 h-10 bg-white border-2 border-yellow-400 rounded-full flex shrink-0 items-center justify-center p-1 shadow-sm group-hover:scale-105 transition-transform overflow-hidden">
-                  <img src="/kaziwai-logo.png" alt="Kaziwai" className="w-full h-full object-contain rounded-full" />
+                  <div className="w-full h-full bg-[#1A4D2E] text-[#A0D683] flex items-center justify-center rounded-full">
+                      <Handshake size="60%" />
+                  </div>
               </div>
               <div className="flex flex-col">
                 <span className="text-2xl font-extrabold text-emerald-900 tracking-tight leading-none group-hover:text-red-600 transition-colors">AIJobs</span>
@@ -527,17 +527,15 @@ export default function WelcomePage() {
              <div className="flex flex-wrap justify-center md:justify-start gap-4">
                 <a 
                   href="#" 
-                  className="transition-transform hover:scale-105 inline-flex items-center gap-2 bg-white text-slate-900 px-6 py-3 rounded-xl font-bold border-2 border-yellow-400 hover:bg-yellow-400 hover:text-white"
+                  className="transition-transform hover:scale-105 inline-block"
                 >
-                  <Smartphone size={20} />
-                  Download for Android
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" className="h-14" />
                 </a>
                 <a 
                   href="#" 
-                  className="transition-transform hover:scale-105 inline-flex items-center gap-2 bg-white text-slate-900 px-6 py-3 rounded-xl font-bold border-2 border-yellow-400 hover:bg-yellow-400 hover:text-white"
+                  className="transition-transform hover:scale-105 inline-block"
                 >
-                  <Smartphone size={20} />
-                  Download for iOS
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="Download on the App Store" className="h-14" />
                 </a>
              </div>
           </div>

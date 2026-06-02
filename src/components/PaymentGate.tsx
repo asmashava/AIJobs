@@ -72,15 +72,11 @@ export default function PaymentGate({
           {/* Cart Item Info */}
           <div className="flex flex-col md:flex-row items-center gap-6 p-6 border-2 border-slate-100 rounded-xl bg-slate-50">
             <div className="w-32 h-32 shrink-0 bg-white rounded-lg shadow-sm overflow-hidden border border-slate-200 flex items-center justify-center">
-              <img 
-                src="/ai_engineer.png" 
-                alt="Personal AI Transition Plan" 
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  // Fallback if image doesn't load
-                  (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=300&auto=format&fit=crop";
-                }}
-              />
+               <img 
+                 src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=300&auto=format&fit=crop" 
+                 alt="Personal AI Transition Plan" 
+                 className="w-full h-full object-cover"
+               />
             </div>
             <div className="flex-1 text-center md:text-left">
               <h3 className="text-xl font-bold text-slate-900 mb-2">Personal AI Transition Plan</h3>
