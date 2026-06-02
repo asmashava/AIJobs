@@ -52,7 +52,7 @@ export default function UserDashboard() {
               <h3 className="text-xl font-bold mb-2">Need a new analysis?</h3>
               <p className="text-slate-300 text-sm mb-6">Run our powerful AI engine to get your latest automation risk profile.</p>
               <button 
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/', { state: { skipSplash: true } })}
                 className="w-full py-3 bg-[#D12B2E] text-white font-bold rounded-xl hover:bg-white hover:text-[#D12B2E] transition-colors"
               >
                 Scan New Role

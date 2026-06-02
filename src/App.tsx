@@ -21,6 +21,7 @@ import { FutureWorkBlog } from "./components/FutureWorkBlog";
 import { RiskMethodologies } from "./components/RiskMethodologies";
 import { AboutAIJobs } from "./components/AboutAIJobs";
 import { HelpCenter } from "./components/HelpCenter";
+import { Partners } from "./components/Partners";
 import UserDashboard from "./components/UserDashboard";
 import { AIAssistantWidget } from "./components/AIAssistantWidget";
 import { AIPopupTips } from "./components/AIPopupTips";
@@ -34,7 +35,7 @@ export default function App() {
 
   return (
     <AIProvider>
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AIAssistantWidget />
         <AIPopupTips />
         <Routes>
@@ -71,6 +72,10 @@ export default function App() {
           <Route 
             path="/help" 
             element={<HelpCenter />} 
+          />
+          <Route 
+            path="/partners" 
+            element={<Partners />} 
           />
           <Route 
             path="/dashboard" 

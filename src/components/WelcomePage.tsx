@@ -653,7 +653,7 @@ export default function WelcomePage() {
                <ul className="space-y-3 text-sm font-medium">
                  <li><button onClick={() => navigate('/about')} className="hover:text-red-500 transition-colors">About AIJobs</button></li>
                  <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">Kaziwai Technology</button></li>
-                 <li><button onClick={() => navigate('/profile')} className="hover:text-red-500 transition-colors">Partners</button></li>
+                 <li><button onClick={() => navigate('/partners')} className="hover:text-red-500 transition-colors">Partners</button></li>
                </ul>
             </div>
             <div>
