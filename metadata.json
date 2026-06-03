@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "AIJobs",
+  "description": "An AI-powered job board and global capability transition mapping application.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
