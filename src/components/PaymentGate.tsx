@@ -52,7 +52,7 @@ export default function PaymentGate({
     
     // Direct based on country
     if (SADC_COUNTRIES.includes(selectedCountry)) {
-      window.location.href = "https://pay.ikhokha.com/kaziwai/productsandservices/kaziwai";
+      window.location.href = "https://pay.ikhokha.com/kaziwai/productsandservices/kaziwaipay";
     } else {
       window.location.href = "https://www.paypal.com/ncp/payment/SVQY723YQ5JPS";
     }
