@@ -9,6 +9,8 @@ import Layout from "./components/Layout";
 import ProfileForm from "./components/ProfileForm";
 import RiskAnalysis from "./components/RiskAnalysis";
 import PaymentGate from "./components/PaymentGate";
+import PaymentSuccess from "./components/PaymentSuccess";
+import PaymentCancel from "./components/PaymentCancel";
 import TransformationResult from "./components/TransformationResult";
 import AdminLogin from "./components/AdminLogin";
 import AdminDashboard from "./components/AdminDashboard";
@@ -92,6 +94,14 @@ export default function App() {
           <Route 
             path="/pay" 
             element={<PaymentGate profile={profile} setTransformedJob={setTransformedJob} />} 
+          />
+          <Route 
+            path="/payment/success" 
+            element={<PaymentSuccess setTransformedJob={setTransformedJob} />} 
+          />
+          <Route 
+            path="/payment/cancel" 
+            element={<PaymentCancel />} 
           />
           <Route 
             path="/result" 

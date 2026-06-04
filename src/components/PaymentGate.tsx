@@ -50,6 +50,9 @@ export default function PaymentGate({
       return;
     }
     
+    // Save profile to local storage so PaymentSuccess can use it
+    localStorage.setItem('aijobs_pending_profile', JSON.stringify(profile));
+
     // Direct based on country
     if (SADC_COUNTRIES.includes(selectedCountry)) {
       window.location.href = "https://pay.ikhokha.com/kaziwai/productsandservices/kaziwaipay";
