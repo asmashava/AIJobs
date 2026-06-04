@@ -1,52 +1,42 @@
-import type React from "react";
-import { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 
 type Props = {
-  paypalClientId?: string;
-  amountCents: number;
-  currency?: string;
-  jobId?: string;
-  milestoneId?: string;
-  note?: string;
+  storeId: string;
+  cart: any[];
+  customerName: string;
+  customerEmail: string;
+  fulfillment: string;
+  shippingAddress: string;
+  amount: number;
   onSuccess?: (details: any) => void;
   onError?: (err: any) => void;
 };
 
 export default function PayPalCheckout(props: Props) {
-  const currency = (props.currency || "USD").toUpperCase();
+  const currency = "USD";
   const [busy, setBusy] = useState(false);
   const [errMsg, setErrMsg] = useState<string | null>(null);
   const [clientId, setClientId] = useState<string | null>(null);
-  const [apiBase, setApiBase] = useState<string>("");
-
+  
   useEffect(() => {
-    // Get API base URL from environment
-    const base = (import.meta as any).env?.VITE_API_BASE || 
-                 (window as any).ENV?.VITE_API_BASE ||
-                 "";
-    
-    // For local development, use empty string for same-origin proxy
-    const isLocal = window.location.hostname === 'localhost' || 
-                    window.location.hostname === '127.0.0.1';
-    
-    setApiBase(isLocal ? '' : base);
-    
-    const id = props.paypalClientId || 
-               (import.meta as any).env?.VITE_PAYPAL_CLIENT_ID ||
+    const id = (import.meta as any).env?.VITE_PAYPAL_CLIENT_ID ||
                (window as any).ENV?.VITE_PAYPAL_CLIENT_ID;
     
     if (id && !id.includes('$VITE')) {
       setClientId(id);
       setErrMsg(null);
     } else {
-      setClientId("test"); // Default to sandbox test mode instead of showing error
+      setErrMsg("PayPal client ID not configured");
     }
-  }, [props.paypalClientId]);
+  }, []);
+
+  const createOrderUrl = '/api/payments/paypal/create-order';
+  const captureOrderUrl = '/api/payments/paypal/capture-order';
 
   const options = useMemo(
     () => ({
-      clientId: clientId || "test",
+      clientId: clientId || "sb",
       currency,
       intent: "capture" as const,
       "enable-funding": "paypal,venmo",
@@ -54,7 +44,27 @@ export default function PayPalCheckout(props: Props) {
     [clientId, currency]
   );
 
-  if (!Number.isFinite(props.amountCents) || props.amountCents <= 0) {
+  if (!clientId) {
+    return (
+      <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl text-center">
+        <div className="text-sm text-yellow-800 font-semibold mb-2">
+          ⚠️ PayPal Client ID Not Configured
+        </div>
+        <p className="text-xs text-yellow-700 mb-4">Set VITE_PAYPAL_CLIENT_ID in your environment variables to enable live PayPal checkout.</p>
+        <button 
+          onClick={async () => {
+             // Mock bypass for testing when no client ID
+             props.onSuccess?.({ mock: true, orderID: "MOCK_ORDER_" + Date.now() });
+          }}
+          className="w-full h-10 bg-slate-900 text-white rounded-lg text-sm font-semibold hover:bg-slate-800"
+        >
+          Simulate Payment (Mock Mode)
+        </button>
+      </div>
+    );
+  }
+
+  if (!Number.isFinite(props.amount) || props.amount <= 0) {
     return (
       <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700">
         Invalid amount
@@ -63,7 +73,7 @@ export default function PayPalCheckout(props: Props) {
   }
 
   return (
-    <div className="p-4">
+    <div className="p-0">
       {errMsg && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm">
           {errMsg}
@@ -72,45 +82,65 @@ export default function PayPalCheckout(props: Props) {
 
       <PayPalScriptProvider options={options}>
         <PayPalButtons
-          style={{ layout: "vertical", shape: "pill", color: "black" }}
+          style={{ layout: "vertical", shape: "rect", color: "blue" }}
           disabled={busy}
-          createOrder={async (data, actions) => {
-            setErrMsg(null);
-            return actions.order.create({
-              intent: "CAPTURE",
-              purchase_units: [
-                {
-                  amount: {
-                    currency_code: currency,
-                    value: (props.amountCents / 100).toFixed(2),
-                  },
-                  description: props.note || "AI Jobs Transformation Payment",
-                },
-              ],
-            });
+          createOrder={async () => {
+             setErrMsg(null);
+             setBusy(true);
+             try {
+               const res = await fetch(createOrderUrl, {
+                 method: "POST",
+                 headers: { "Content-Type": "application/json" },
+                 body: JSON.stringify({
+                   storeId: props.storeId,
+                   cart: props.cart,
+                   customerName: props.customerName,
+                   customerEmail: props.customerEmail,
+                   fulfillment: props.fulfillment,
+                   shippingAddress: props.shippingAddress
+                 }),
+               });
+               
+               const json = await res.json();
+               if (!res.ok || !json?.orderId) {
+                 throw new Error(json?.error || "Failed to create order");
+               }
+               return json.orderId as string;
+             } catch (error: any) {
+               setErrMsg(error?.message || "Failed to create order");
+               throw error;
+             } finally {
+               setBusy(false);
+             }
           }}
-          onApprove={async (data, actions) => {
-            setErrMsg(null);
-            setBusy(true);
-            try {
-              if (actions.order) {
-                 const details = await actions.order.capture();
-                 props.onSuccess?.(details);
-              } else {
-                 throw new Error("Order capture failed.");
-              }
-            } catch (e: any) {
-              setErrMsg(e?.message || "Payment failed");
-              props.onError?.(e);
-            } finally {
-              setBusy(false);
-            }
+          onApprove={async (data) => {
+             setErrMsg(null);
+             setBusy(true);
+             try {
+               const res = await fetch(captureOrderUrl, {
+                 method: "POST",
+                 headers: { "Content-Type": "application/json" },
+                 body: JSON.stringify({ orderId: data.orderID }),
+               });
+               
+               const json = await res.json();
+               if (!res.ok) {
+                 throw new Error(json?.error || "Failed to capture order");
+               }
+               
+               props.onSuccess?.(json);
+             } catch (e: any) {
+               setErrMsg(e?.message || "Payment failed");
+               props.onError?.(e);
+             } finally {
+               setBusy(false);
+             }
           }}
           onError={() => {
-            setErrMsg("Payment gateway error occurred");
+            setErrMsg("PayPal runtime error occurred");
           }}
           onCancel={() => {
-            setErrMsg("Payment cancelled");
+            setErrMsg("Payment cancelled by user");
           }}
         />
       </PayPalScriptProvider>

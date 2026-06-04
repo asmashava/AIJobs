@@ -255,58 +255,51 @@ app.post('/api/assistant/tip', async (req, res) => {
 });
 
 // Admin Auth
-app.post('/api/gotyme/paylink', async (req, res) => {
+app.post('/api/payments/paypal/create-order', async (req, res) => {
   try {
-    const apiEndPoint = "https://api.ikhokha.com/public-api/v1/api/payment";
-    const ApplicationId = process.env.GOTYME_APP_ID || "Your Application Id Here";
-    const ApplicationKey = process.env.GOTYME_APP_KEY || "Your Application Key Here";
-
-    const payLink = new PayLink({
-      apiEndPoint,
-      applicationId: ApplicationId,
-      applicationKey: ApplicationKey,
-    });
-
-    const host = req.get('host');
-    const protocol = req.protocol;
-    const isDev = process.env.NODE_ENV !== 'production';
-    // Assume proxy handles HTTPS correctly, but let's use the origin header if possible
-    const originUrl = req.get('origin') || `${protocol}://${host}`;
-
-    const request = {
-      entityID: Date.now().toString(),
-      externalEntityID: Date.now().toString(),
-      amount: 2000, // ZAR equivalent or default
-      currency: "ZAR",
-      requesterUrl: `${originUrl}/pay`,
-      description: "AI Job Transformation Plan",
-      paymentReference: Date.now().toString(),
-      mode: "live",
-      externalTransactionID: Date.now().toString(),
-      urls: {
-        callbackUrl: `${originUrl}/api/gotyme/callback`,
-        successPageUrl: `${originUrl}/result?gotyme=success`,
-        failurePageUrl: `${originUrl}/pay?gotyme=failure`,
-        cancelUrl: `${originUrl}/pay?gotyme=cancel`,
-      },
-    };
-
-    const response = await payLink.createPaylink(request);
+    const { storeId, cart, customerName, customerEmail, fulfillment, shippingAddress } = req.body;
     
-    // Store mock payment as pending
-    paymentsTable.push({
-      id: response.externalTransactionID,
-      jobTitle: req.body.profile?.jobTitle || 'Unknown',
-      gateway: 'gotyme',
-      amount: 20, // USD default display
-      date: new Date().toISOString(),
-      status: 'pending'
-    });
+    // Calculate total
+    const total = cart.reduce((sum: number, item: any) => sum + (item.price * item.quantity), 0);
+    
+    // In a real app we'd call PayPal API here to create the order
+    // But since this might be run without actual PayPal secret keys configured yet,
+    // we return a mock order id.
+    const mockOrderId = "PAYPAL_MOCK_" + Date.now();
+    
+    // In a real environment you would exchange your clientId & secret for an access token
+    // then call https://api-m.sandbox.paypal.com/v2/checkout/orders
 
-    res.json(response);
+    res.json({ orderId: mockOrderId });
   } catch (error: any) {
-    console.error('Error creating GoTyme paylink:', error?.response?.data || error.message);
-    res.status(500).json({ error: 'Failed to create paylink', details: error?.response?.data || error.message });
+    console.error('Error creating paypal order:', error);
+    res.status(500).json({ error: 'Failed to create paypal order' });
+  }
+});
+
+app.post('/api/payments/paypal/capture-order', async (req, res) => {
+  try {
+    const { orderId } = req.body;
+
+    // In a real application, you would call PayPal API to capture the order here.
+    
+    // Note: since we're using a mockOrderId for fallback, we can simulate a capture success:
+    if (orderId && orderId.startsWith('PAYPAL_MOCK_')) {
+      // Store mock payment
+      paymentsTable.push({
+        id: orderId,
+        gateway: 'paypal',
+        amount: 49.00,
+        date: new Date().toISOString(),
+        status: 'completed'
+      });
+      return res.json({ status: "COMPLETED", id: orderId });
+    }
+
+    res.status(400).json({ error: "Invalid order ID" });
+  } catch (error: any) {
+    console.error('Error capturing paypal order:', error);
+    res.status(500).json({ error: 'Failed to capture paypal order' });
   }
 });
 

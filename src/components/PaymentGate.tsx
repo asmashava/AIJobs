@@ -1,35 +1,7 @@
-import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { Navigate } from "react-router-dom";
 import type { JobProfile, TransformedJob } from "../types";
-
-const SADC_COUNTRIES = [
-  "Angola", 
-  "Botswana", 
-  "Comoros", 
-  "Democratic Republic of the Congo (DRC)", 
-  "Eswatini (formerly Swaziland)", 
-  "Lesotho", 
-  "Madagascar", 
-  "Malawi", 
-  "Mauritius", 
-  "Mozambique", 
-  "Namibia", 
-  "Seychelles", 
-  "South Africa", 
-  "Tanzania", 
-  "Zambia", 
-  "Zimbabwe"
-];
-
-const ALL_COUNTRIES = [
-  // A brief list of common countries plus SADC for the dropdown, 
-  // actually let's just make a robust list or just SADC and 'Other/International' 
-  // The user said "Country: {Country Selection Dropdown}", we should probably include a comprehensive list or at least SADC + some major ones.
-  // We'll generate a decent list natively.
-  "United States", "United Kingdom", "Canada", "Australia",
-  ...SADC_COUNTRIES,
-  "India", "Germany", "France", "Japan", "China", "Brazil", "Nigeria", "Kenya", "Other"
-].sort();
+import PayPalCheckout from "./PayPalCheckout";
 
 export default function PaymentGate({
   profile,
@@ -38,27 +10,20 @@ export default function PaymentGate({
   profile: JobProfile | null;
   setTransformedJob: (job: TransformedJob) => void;
 }) {
-  const [selectedCountry, setSelectedCountry] = useState<string>("");
+  const navigate = useNavigate();
 
   if (!profile) {
     return <Navigate to="/" replace />;
   }
 
-  const handleSelectPayment = () => {
-    if (!selectedCountry) {
-      alert("Please select your country first.");
-      return;
-    }
-    
+  const handlePaymentSuccess = (details: any) => {
     // Save profile to local storage so PaymentSuccess can use it
     localStorage.setItem('aijobs_pending_profile', JSON.stringify(profile));
+    navigate("/payment/success");
+  };
 
-    // Direct based on country
-    if (SADC_COUNTRIES.includes(selectedCountry)) {
-      window.location.href = "https://pay.ikhokha.com/kaziwai/productsandservices/kaziwaipay";
-    } else {
-      window.location.href = "https://www.paypal.com/ncp/payment/SVQY723YQ5JPS";
-    }
+  const handlePaymentError = (err: any) => {
+    navigate("/payment/cancel");
   };
 
   return (
@@ -67,7 +32,7 @@ export default function PaymentGate({
         <div className="text-center mb-8">
           <h2 className="text-3xl font-extrabold text-[#D12B2E]">Unlock Transformation Path</h2>
           <p className="text-slate-600 mt-2 font-medium">
-            Choose your payment method to receive your personalized AI career transition plan.
+            Checkout to receive your personalized AI career transition plan.
           </p>
         </div>
 
@@ -82,36 +47,26 @@ export default function PaymentGate({
                />
             </div>
             <div className="flex-1 text-center md:text-left">
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Personal AI Transition Plan</h3>
-              <p className="text-slate-500 text-sm mb-2">Comprehensive AI career transition strategy, customized for your background.</p>
-              <div className="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full">One-time payment</div>
+               <h3 className="text-xl font-bold text-slate-900 mb-2">Personal AI Transition Plan</h3>
+               <p className="text-slate-500 text-sm mb-2">Comprehensive AI career transition strategy, customized for your background.</p>
+               <div className="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full">One-time payment: $49.00</div>
             </div>
           </div>
 
           <div className="space-y-4">
-            <label htmlFor="country" className="block text-sm font-bold text-slate-700">
-              Select Your Country
-            </label>
-            <select
-              id="country"
-              value={selectedCountry}
-              onChange={(e) => setSelectedCountry(e.target.value)}
-              className="w-full p-4 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D12B2E] focus:border-[#D12B2E] transition-colors appearance-none bg-white font-medium"
-            >
-              <option value="">-- Choose a country --</option>
-              {ALL_COUNTRIES.map(country => (
-                <option key={country} value={country}>{country}</option>
-              ))}
-            </select>
+             <PayPalCheckout
+               storeId="aijobs-kaziwai"
+               cart={[{ id: "ai-transition-plan", name: "Personal AI Transition Plan", price: 49.00, quantity: 1 }]}
+               customerName={profile.skills?.join(", ") || "Customer"}
+               customerEmail="user@example.com"
+               fulfillment="DIGITAL"
+               shippingAddress=""
+               amount={49.00}
+               onSuccess={handlePaymentSuccess}
+               onError={handlePaymentError}
+             />
           </div>
         </div>
-
-        <button
-          onClick={handleSelectPayment}
-          className="w-full py-4 px-4 rounded-xl shadow-md text-lg font-bold text-white bg-black hover:bg-[#D12B2E] focus:outline-none focus:ring-4 focus:ring-slate-300 transition-colors duration-300"
-        >
-          Select Payment
-        </button>
       </div>
     </div>
   );
