@@ -340,7 +340,7 @@ app.post('/api/payments/paypal/capture-order', async (req, res) => {
       paymentsTable.push({
         id: orderId,
         gateway: 'paypal',
-        amount: 49.00,
+        amount: 10.00,
         date: new Date().toISOString(),
         status: 'completed'
       });
@@ -391,7 +391,7 @@ app.post('/api/payments/paypal/capture-order', async (req, res) => {
     paymentsTable.push({
       id: orderId,
       gateway: 'paypal',
-      amount: parseFloat(captureData.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value || "49.00"),
+      amount: parseFloat(captureData.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value || "10.00"),
       date: new Date().toISOString(),
       status: captureData.status.toLowerCase()
     });

@@ -49,19 +49,19 @@ export default function PaymentGate({
             <div className="flex-1 text-center md:text-left">
                <h3 className="text-xl font-bold text-slate-900 mb-2">Personal AI Transition Plan</h3>
                <p className="text-slate-500 text-sm mb-2">Comprehensive AI career transition strategy, customized for your background.</p>
-               <div className="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full">One-time payment: $49.00</div>
+               <div className="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full">One-time payment: $10.00</div>
             </div>
           </div>
 
           <div className="space-y-4">
              <PayPalCheckout
                storeId="aijobs-kaziwai"
-               cart={[{ id: "ai-transition-plan", name: "Personal AI Transition Plan", price: 49.00, quantity: 1 }]}
+               cart={[{ id: "ai-transition-plan", name: "Personal AI Transition Plan", price: 10.00, quantity: 1 }]}
                customerName={profile.skills?.join(", ") || "Customer"}
                customerEmail="user@example.com"
                fulfillment="DIGITAL"
                shippingAddress=""
-               amount={49.00}
+               amount={10.00}
                onSuccess={handlePaymentSuccess}
                onError={handlePaymentError}
              />
