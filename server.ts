@@ -262,18 +262,68 @@ app.post('/api/payments/paypal/create-order', async (req, res) => {
     // Calculate total
     const total = cart.reduce((sum: number, item: any) => sum + (item.price * item.quantity), 0);
     
-    // In a real app we'd call PayPal API here to create the order
-    // But since this might be run without actual PayPal secret keys configured yet,
-    // we return a mock order id.
-    const mockOrderId = "PAYPAL_MOCK_" + Date.now();
+    const PAYPAL_CLIENT_ID = process.env.VITE_PAYPAL_CLIENT_ID || process.env.PAYPAL_CLIENT_ID;
+    const PAYPAL_SECRET_KEY = process.env.PAYPAL_SECRET_KEY;
     
-    // In a real environment you would exchange your clientId & secret for an access token
-    // then call https://api-m.sandbox.paypal.com/v2/checkout/orders
+    if (!PAYPAL_CLIENT_ID || !PAYPAL_SECRET_KEY) {
+      if (!PAYPAL_CLIENT_ID) {
+        // Fallback for mock environment
+        return res.json({ orderId: "PAYPAL_MOCK_" + Date.now() });
+      }
+      return res.status(500).json({ error: 'PAYPAL_SECRET_KEY is not configured in server environment.' });
+    }
 
-    res.json({ orderId: mockOrderId });
+    const PAYPAL_API_BASE = PAYPAL_CLIENT_ID.startsWith('sb') || process.env.PAYPAL_ENVIRONMENT !== 'live' 
+      ? 'https://api-m.sandbox.paypal.com' 
+      : 'https://api-m.paypal.com';
+
+    // Generate access token
+    const auth = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_SECRET_KEY}`).toString('base64');
+    const tokenResponse = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
+      method: 'POST',
+      body: 'grant_type=client_credentials',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    });
+    
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok) {
+      throw new Error(`Failed to get PayPal token: ${tokenData.error_description || tokenData.error}`);
+    }
+    
+    const accessToken = tokenData.access_token;
+    
+    // Create order
+    const orderResponse = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        intent: "CAPTURE",
+        purchase_units: [
+          {
+            amount: {
+              currency_code: "USD",
+              value: total.toFixed(2),
+            },
+          },
+        ],
+      }),
+    });
+
+    const orderData = await orderResponse.json();
+    if (!orderResponse.ok) {
+      throw new Error(`Failed to create PayPal order: ${orderData.message || JSON.stringify(orderData)}`);
+    }
+
+    res.json({ orderId: orderData.id });
   } catch (error: any) {
     console.error('Error creating paypal order:', error);
-    res.status(500).json({ error: 'Failed to create paypal order' });
+    res.status(500).json({ error: error.message || 'Failed to create paypal order' });
   }
 });
 
@@ -281,7 +331,8 @@ app.post('/api/payments/paypal/capture-order', async (req, res) => {
   try {
     const { orderId } = req.body;
 
-    // In a real application, you would call PayPal API to capture the order here.
+    const PAYPAL_CLIENT_ID = process.env.VITE_PAYPAL_CLIENT_ID || process.env.PAYPAL_CLIENT_ID;
+    const PAYPAL_SECRET_KEY = process.env.PAYPAL_SECRET_KEY;
     
     // Note: since we're using a mockOrderId for fallback, we can simulate a capture success:
     if (orderId && orderId.startsWith('PAYPAL_MOCK_')) {
@@ -296,10 +347,59 @@ app.post('/api/payments/paypal/capture-order', async (req, res) => {
       return res.json({ status: "COMPLETED", id: orderId });
     }
 
-    res.status(400).json({ error: "Invalid order ID" });
+    if (!PAYPAL_CLIENT_ID || !PAYPAL_SECRET_KEY) {
+      return res.status(500).json({ error: 'PAYPAL_SECRET_KEY is not configured in server environment.' });
+    }
+
+    const PAYPAL_API_BASE = PAYPAL_CLIENT_ID.startsWith('sb') || process.env.PAYPAL_ENVIRONMENT !== 'live' 
+      ? 'https://api-m.sandbox.paypal.com' 
+      : 'https://api-m.paypal.com';
+
+    // Generate access token
+    const auth = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_SECRET_KEY}`).toString('base64');
+    const tokenResponse = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
+      method: 'POST',
+      body: 'grant_type=client_credentials',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    });
+    
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok) {
+      throw new Error(`Failed to get PayPal token: ${tokenData.error_description || tokenData.error}`);
+    }
+    
+    const accessToken = tokenData.access_token;
+    
+    // Capture order
+    const captureResponse = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders/${orderId}/capture`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    const captureData = await captureResponse.json();
+    if (!captureResponse.ok) {
+      throw new Error(`Failed to capture PayPal order: ${captureData.message || JSON.stringify(captureData)}`);
+    }
+    
+    // Update our store
+    paymentsTable.push({
+      id: orderId,
+      gateway: 'paypal',
+      amount: parseFloat(captureData.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value || "49.00"),
+      date: new Date().toISOString(),
+      status: captureData.status.toLowerCase()
+    });
+
+    res.json(captureData);
   } catch (error: any) {
     console.error('Error capturing paypal order:', error);
-    res.status(500).json({ error: 'Failed to capture paypal order' });
+    res.status(500).json({ error: error.message || 'Failed to capture paypal order' });
   }
 });
 
