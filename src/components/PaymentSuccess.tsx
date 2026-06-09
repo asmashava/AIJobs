@@ -110,14 +110,22 @@ export default function PaymentSuccess({
           </div>
         ) : (
           <div>
-            <h3 className="text-2xl font-bold text-slate-900 mb-4">Save Your Transformation Path</h3>
+            <h3 className="text-2xl font-bold text-slate-900 mb-4">Save Transformation Path</h3>
             <p className="text-slate-600 mb-6 font-medium">Create an account to save this report for future reference and get ongoing AI career recommendations.</p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Link to="/signup" className="bg-[#D12B2E] text-white px-8 py-4 rounded-xl font-bold hover:bg-red-700 transition-colors shadow-sm">
-                Sign Up & Save Report
+            <div className="flex flex-col sm:flex-row justify-center gap-4 flex-wrap">
+              <Link to="/signup" className="flex items-center justify-center bg-[#D12B2E] text-white px-8 py-4 rounded-xl font-bold hover:bg-red-700 transition-colors shadow-sm">
+                Save Report
               </Link>
-              <Link to="/" className="bg-slate-100 text-slate-700 px-8 py-4 rounded-xl font-bold hover:bg-slate-200 transition-colors border border-slate-200">
-                No thanks, return home
+              <a 
+                href={job?.course && job?.recommendedTrainingInstitute ? `https://www.google.com/search?q=${encodeURIComponent(job.course + " " + job.recommendedTrainingInstitute + " Professional Training College University")}` : "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center bg-blue-50 text-blue-600 px-8 py-4 rounded-xl font-bold hover:bg-blue-100 transition-colors border border-blue-100"
+              >
+                Find Institutions
+              </a>
+              <Link to="/" className="flex items-center justify-center bg-slate-100 text-slate-700 px-8 py-4 rounded-xl font-bold hover:bg-slate-200 transition-colors border border-slate-200">
+                Don't Save, Exit
               </Link>
             </div>
           </div>

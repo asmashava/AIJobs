@@ -35,15 +35,6 @@ export default function TransformationResult({
               <span className="font-medium text-slate-900">Course:</span>{" "}
               {transformedJob.course || "Generative AI Engineering Professional Certificate"}
             </p>
-            <a 
-              href={`https://www.google.com/search?q=${encodeURIComponent(transformedJob.course + " " + transformedJob.recommendedTrainingInstitute + " Professional Training College University")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-500 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-md transition-colors"
-            >
-              <Navigation className="mr-2 h-4 w-4" />
-              Find Training Institutions
-            </a>
           </div>
         </div>
       </div>

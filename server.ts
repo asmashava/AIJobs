@@ -160,6 +160,11 @@ app.post('/api/transform', async (req, res) => {
     const prompt = `Given this user's current Job Profile, generate a matching and realistic AI Transformation Jobs recommendation as if using a dataset with 'AIJobs' and 'Courses' tables.
     Job Profile: ${JSON.stringify(profile)}
     
+    CRITICAL: 
+    - The 'recommendedTrainingInstitute' MUST be a generic, realistic-sounding institution name (e.g., "Global Technology Academy", "Institute of Advanced AI").
+    - DO NOT use any real-world brand names such as Coursera, Harvard, IBM, Udemy, edX, etc.
+    - Be comprehensive by including multiple skills and tools.
+    
     Example logic matching to follow:
     Job Category: Law Enforcement
     Original Job Title: Police Officer
@@ -176,12 +181,13 @@ app.post('/api/transform', async (req, res) => {
       "recommendedTrainingInstitute": "Global Police AI Academy",
       "course": "Advanced GenAI Professional Certificate",
       "skillsGained": [
-        { "category": "Technical", "skill": "Advanced GenAI Policing Professional Certificate" },
+        { "category": "Technical", "skill": "Advanced GenAI Policing" },
         { "category": "Strategic", "skill": "GenAI Assisted Problem Solving" },
         { "category": "Operational", "skill": "AI Assisted Policing Implementation Strategy" }
       ],
       "toolsLearned": [
-        { "category": "Frameworks", "tool": "TensorFlow" }
+        { "category": "Frameworks", "tool": "TensorFlow, PyTorch" },
+        { "category": "Platforms", "tool": "Google Cloud AI" }
       ]
     }`;
 
@@ -201,10 +207,16 @@ async function generateTransformation(prompt: string, maxRetries = 3) {
     console.log("No GEMINI_API_KEY present, using mock transformation profile.");
     return JSON.stringify({
       newJobTitle: "AI Development Analyst",
-      recommendedTrainingInstitute: "Coursera",
+      recommendedTrainingInstitute: "Global AI Academy",
       course: "Prompt Engineering Specialization",
-      skillsGained: [{ category: "AI Tools", skill: "Prompt Design" }],
-      toolsLearned: [{ category: "LLMs", tool: "ChatGPT" }]
+      skillsGained: [
+        { category: "AI Tools", skill: "Prompt Design" },
+        { category: "Strategic", skill: "AI Implementation Strategy" }
+      ],
+      toolsLearned: [
+        { category: "LLMs", tool: "ChatGPT" },
+        { category: "Frameworks", tool: "LangChain" }
+      ]
     });
   }
 
