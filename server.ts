@@ -254,6 +254,12 @@ app.post('/api/assistant/tip', async (req, res) => {
   }
 });
 
+app.get('/api/payments/paypal/config', (req, res) => {
+  res.json({
+    clientId: process.env.VITE_PAYPAL_CLIENT_ID || process.env.PAYPAL_CLIENT_ID || null
+  });
+});
+
 // Admin Auth
 app.post('/api/payments/paypal/create-order', async (req, res) => {
   try {

@@ -18,16 +18,34 @@ export default function PayPalCheckout(props: Props) {
   const [busy, setBusy] = useState(false);
   const [errMsg, setErrMsg] = useState<string | null>(null);
   const [clientId, setClientId] = useState<string | null>(null);
+  const [loadingConfig, setLoadingConfig] = useState(true);
   
   useEffect(() => {
-    const id = (import.meta as any).env?.VITE_PAYPAL_CLIENT_ID ||
+    let id = (import.meta as any).env?.VITE_PAYPAL_CLIENT_ID ||
                (window as any).ENV?.VITE_PAYPAL_CLIENT_ID;
     
     if (id && !id.includes('$VITE')) {
       setClientId(id);
       setErrMsg(null);
+      setLoadingConfig(false);
     } else {
-      setErrMsg("PayPal client ID not configured");
+      // try to fetch from server if it wasn't exposed to the client
+      fetch('/api/payments/paypal/config')
+        .then(res => res.json())
+        .then(data => {
+          if (data.clientId) {
+            setClientId(data.clientId);
+            setErrMsg(null);
+          } else {
+            setErrMsg("PayPal client ID not configured");
+          }
+        })
+        .catch(() => {
+          setErrMsg("PayPal client ID not configured");
+        })
+        .finally(() => {
+          setLoadingConfig(false);
+        });
     }
   }, []);
 
@@ -43,6 +61,14 @@ export default function PayPalCheckout(props: Props) {
     }),
     [clientId, currency]
   );
+
+  if (loadingConfig) {
+    return (
+      <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center text-sm text-slate-500">
+        Loading payment provider...
+      </div>
+    );
+  }
 
   if (!clientId) {
     return (
