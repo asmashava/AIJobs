@@ -13,36 +13,57 @@ export default function PaymentSuccess({
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    // Determine the profile info to make it look contextual
-    const storedProfile = localStorage.getItem('aijobs_pending_profile');
-    let jobTitle = "Professional";
-    if (storedProfile) {
-      try {
-        const p: JobProfile = JSON.parse(storedProfile);
-        if (p.jobTitle) {
-          jobTitle = p.jobTitle;
-        }
-      } catch (e) {}
-    }
+    const fetchTransformation = async () => {
+      const storedProfile = localStorage.getItem('aijobs_pending_profile');
+      let profileData: JobProfile | null = null;
+      let jobTitle = "Professional";
+      
+      if (storedProfile) {
+        try {
+          profileData = JSON.parse(storedProfile);
+          if (profileData!.jobTitle) {
+            jobTitle = profileData!.jobTitle;
+          }
+        } catch (e) {}
+      }
 
-    const newJob: TransformedJob = {
-      newJobTitle: `AI-Enhanced ${jobTitle}`,
-      recommendedTrainingInstitute: "Global AI Academy",
-      course: "Advanced GenAI Professional Certificate",
-      skillsGained: [
-        { category: "Technical", skill: "Large Language Model Fine-tuning" },
-        { category: "Strategic", skill: "AI Implementation Strategy" },
-        { category: "Operational", skill: "Workflow Automation with AI" },
-      ],
-      toolsLearned: [
-        { category: "Frameworks", tool: "PyTorch, TensorFlow, LangChain" },
-        { category: "Platforms", tool: "Google Cloud AI, Vertex AI" },
-        { category: "Productivity", tool: "Copilot, ChatGPT Enterprise" },
-      ]
+      try {
+        const response = await fetch('/api/transform', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profile: profileData || { jobTitle } })
+        });
+        
+        if (response.ok) {
+          const newJob = await response.json();
+          setJob(newJob);
+          setTransformedJob(newJob);
+        } else {
+          throw new Error('Failed to generate transformation');
+        }
+      } catch (err) {
+        // Fallback
+        const newJob: TransformedJob = {
+          newJobTitle: `AI-Enhanced ${jobTitle}`,
+          recommendedTrainingInstitute: "Global AI Academy",
+          course: "Advanced GenAI Professional Certificate",
+          skillsGained: [
+            { category: "Technical", skill: "Large Language Model Fine-tuning" },
+            { category: "Strategic", skill: "AI Implementation Strategy" },
+            { category: "Operational", skill: "Workflow Automation with AI" },
+          ],
+          toolsLearned: [
+            { category: "Frameworks", tool: "PyTorch, TensorFlow, LangChain" },
+            { category: "Platforms", tool: "Google Cloud AI, Vertex AI" },
+            { category: "Productivity", tool: "Copilot, ChatGPT Enterprise" },
+          ]
+        };
+        setJob(newJob);
+        setTransformedJob(newJob);
+      }
     };
-    
-    setJob(newJob);
-    setTransformedJob(newJob);
+
+    fetchTransformation();
 
     // Check if user is signed in (mock check, e.g. token in localStorage)
     const token = localStorage.getItem('auth_token');

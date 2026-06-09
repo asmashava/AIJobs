@@ -157,25 +157,31 @@ app.post('/api/transform', async (req, res) => {
       date: new Date().toISOString()
     });
 
-    const prompt = `Given this user's current Job Profile, generate a new AI Job Title and a transformation path recommendation.
+    const prompt = `Given this user's current Job Profile, generate a matching and realistic AI Transformation Jobs recommendation as if using a dataset with 'AIJobs' and 'Courses' tables.
     Job Profile: ${JSON.stringify(profile)}
     
-    Include:
-    - Recommended Training Institute (e.g. Coursera.org)
-    - Course (e.g. IBM Generative AI Engineering Professional Certificate)
-    - Skills Gained (an array of objects with 'category' and 'skill')
-    - Tools Learned (an array of objects with 'category' and 'tool')
+    Example logic matching to follow:
+    Job Category: Law Enforcement
+    Original Job Title: Police Officer
+    New Job Transformation: AI-Enhanced Police Officer
+    Institute: Global Police AI Academy
+    Course Category - Technical: Advanced GenAI Policing Professional Certificate
+    Course Category - Strategic: GenAI Assisted Problem Solving
+    Course Category - Operational: AI Assisted Policing Implementation Strategy
     
+    Now provide a personalized result for the provided user Job Profile above.
     Return ONLY a valid JSON object in exactly this format, with no markdown formatting:
     {
-      "newJobTitle": "AI Development Engineer",
-      "recommendedTrainingInstitute": "Coursera.org",
-      "course": "IBM Generative AI Engineering Professional Certificate",
+      "newJobTitle": "AI-Enhanced Police Officer",
+      "recommendedTrainingInstitute": "Global Police AI Academy",
+      "course": "Advanced GenAI Professional Certificate",
       "skillsGained": [
-        { "category": "Data Wrangling", "skill": "Data Wrangling" }
+        { "category": "Technical", "skill": "Advanced GenAI Policing Professional Certificate" },
+        { "category": "Strategic", "skill": "GenAI Assisted Problem Solving" },
+        { "category": "Operational", "skill": "AI Assisted Policing Implementation Strategy" }
       ],
       "toolsLearned": [
-        { "category": "ChatGPT", "tool": "ChatGPT" }
+        { "category": "Frameworks", "tool": "TensorFlow" }
       ]
     }`;
 
