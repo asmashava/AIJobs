@@ -57,7 +57,6 @@ export default function PayPalCheckout(props: Props) {
       clientId: clientId || "sb",
       currency,
       intent: "capture" as const,
-      "enable-funding": "paypal,venmo",
     }),
     [clientId, currency]
   );

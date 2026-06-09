@@ -63,7 +63,15 @@ class PayLink {
 
 dotenv.config();
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+let aiClient: GoogleGenAI | null = null;
+
+function getAIClient() {
+  if (!aiClient && process.env.GEMINI_API_KEY) {
+    aiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  }
+  return aiClient;
+}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -111,6 +119,12 @@ app.post('/api/profile', async (req, res) => {
 });
 
 async function generateRiskProfile(prompt: string, maxRetries = 3) {
+  const ai = getAIClient();
+  if (!ai) {
+    console.log("No GEMINI_API_KEY present, using mock risk profile.");
+    return JSON.stringify({ riskPercentage: 85, timeline: "Within 3 years" });
+  }
+
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const response = await ai.models.generateContent({
@@ -176,6 +190,18 @@ app.post('/api/transform', async (req, res) => {
 });
 
 async function generateTransformation(prompt: string, maxRetries = 3) {
+  const ai = getAIClient();
+  if (!ai) {
+    console.log("No GEMINI_API_KEY present, using mock transformation profile.");
+    return JSON.stringify({
+      newJobTitle: "AI Development Analyst",
+      recommendedTrainingInstitute: "Coursera",
+      course: "Prompt Engineering Specialization",
+      skillsGained: [{ category: "AI Tools", skill: "Prompt Design" }],
+      toolsLearned: [{ category: "LLMs", tool: "ChatGPT" }]
+    });
+  }
+
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const response = await ai.models.generateContent({
@@ -203,6 +229,11 @@ async function generateTransformation(prompt: string, maxRetries = 3) {
 
 app.post('/api/assistant/chat', async (req, res) => {
   try {
+    const ai = getAIClient();
+    if (!ai) {
+      return res.json({ text: "I'm currently in offline mode because the Gemini API key is not configured. Please set the GEMINI_API_KEY environment variable to chat with me!" });
+    }
+
     const { messages } = req.body;
 
     const contents = messages.map((msg: any) => ({
@@ -228,6 +259,11 @@ app.post('/api/assistant/chat', async (req, res) => {
 
 app.post('/api/assistant/tip', async (req, res) => {
   try {
+    const ai = getAIClient();
+    if (!ai) {
+      return res.json({ tip: "Set your GEMINI_API_KEY to see AI-generated tips!" });
+    }
+
     const { pathname } = req.body;
     let pageContext = 'a page within AIJobs';
     if (pathname === '/') pageContext = 'the landing page explaining the benefits of AIJobs';
