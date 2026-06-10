@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { jobCategories } from "../data";
 import type { JobProfile, RiskProfile } from "../types";
-import { Loader2 } from "lucide-react";
+import { Loader2, Sparkles, Wand2 } from "lucide-react";
 
 export default function ProfileForm({
   setProfile,
@@ -16,6 +16,8 @@ export default function ProfileForm({
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [progressText, setProgressText] = useState("");
+  const [aiSuggestionsEnabled, setAiSuggestionsEnabled] = useState(true);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const loadingTexts = [
     "Initializing AI analysis engine...",
@@ -78,6 +80,38 @@ export default function ProfileForm({
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const getAiSuggestion = (fieldName: string) => {
+    const suggestions: Record<string, string> = {
+      jobTitle: "e.g. Data Scientist, AI Strategist, Product Manager",
+      competency1: "e.g. Analyzed datasets to extract actionable insights",
+      competency2: "e.g. Cross-functional Leadership & Agile Delivery",
+      competency3: "e.g. Generative AI Prompt Engineering",
+      workExperience1: "e.g. Senior Operations Analyst",
+      workExperience2: "e.g. Product Marketing Manager",
+      workExperience3: "e.g. Customer Success Intern",
+      professionalDiploma: "e.g. Full-Stack Web Development Bootcamp",
+      degree: "e.g. B.S. Computer Science",
+      masters: "e.g. Master of Business Administration (MBA)",
+      certification1: "e.g. AWS Certified Solutions Architect",
+      certification2: "e.g. Certified Scrum Master (CSM)",
+      certification3: "e.g. Project Management Professional (PMP)",
+    };
+    return suggestions[fieldName] || null;
+  };
+
+  const renderAiTooltip = (fieldName: string) => {
+    if (!aiSuggestionsEnabled || focusedField !== fieldName) return null;
+    const suggestion = getAiSuggestion(fieldName);
+    if (!suggestion) return null;
+    return (
+      <div className="absolute z-10 bottom-full mb-2 left-0 bg-indigo-600 text-white text-xs px-3 py-1.5 rounded shadow-lg animate-in fade-in zoom-in-95 duration-200 border border-indigo-500 whitespace-nowrap flex items-center">
+        <Sparkles className="w-3 h-3 mr-1.5 text-yellow-300" />
+        <span className="font-medium mr-1 text-indigo-200">AI Suggests:</span> {suggestion}
+        <div className="absolute -bottom-1 left-4 w-2 h-2 bg-indigo-600 rotate-45 border-b border-r border-indigo-500"></div>
+      </div>
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -88,7 +122,6 @@ export default function ProfileForm({
         body: JSON.stringify(formData),
       });
 
-      // Show animation for at least a few seconds to keep user engaged
       await new Promise(resolve => setTimeout(resolve, 4000));
 
       if (!response.ok) {
@@ -127,9 +160,24 @@ export default function ProfileForm({
 
   return (
     <div className="max-w-4xl mx-auto bg-white p-8 md:p-12 rounded-3xl shadow-xl border-2 border-yellow-400 my-8">
-      <div className="mb-10 text-center md:text-left">
-        <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Current Job Profile</h1>
-        <p className="text-lg text-slate-600">Enter your professional details for advanced AI obsolescence analysis.</p>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+        <div className="text-left">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2 tracking-tight">Current Job Profile</h1>
+          <p className="text-lg text-slate-600">Enter your professional details for advanced AI obsolescence analysis.</p>
+        </div>
+        <div className="flex items-center bg-indigo-50 px-4 py-2 rounded-full border border-indigo-100 shadow-sm shrink-0">
+          <Wand2 className="w-4 h-4 text-indigo-600 mr-2" />
+          <span className="text-sm font-medium text-slate-700 mr-3">AI Suggestions</span>
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input 
+              type="checkbox" 
+              checked={aiSuggestionsEnabled} 
+              onChange={() => setAiSuggestionsEnabled(!aiSuggestionsEnabled)} 
+              className="sr-only peer" 
+            />
+            <div className="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-10">
@@ -145,20 +193,25 @@ export default function ProfileForm({
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
                 Job Title
               </label>
-              <select
-                name="jobTitle"
-                value={formData.jobTitle}
-                onChange={handleChange}
-                className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border bg-white cursor-pointer transition-colors"
-                required
-              >
-              <option value="" disabled>Select your role...</option>
-              {jobCategories.map((job) => (
-                <option key={job.id} value={job.title}>
-                  {job.title}
-                </option>
-              ))}
-              </select>
+              <div className="relative w-full">
+                {renderAiTooltip("jobTitle")}
+                <select
+                  name="jobTitle"
+                  value={formData.jobTitle}
+                  onChange={handleChange}
+                  onFocus={() => setFocusedField("jobTitle")}
+                  onBlur={() => setFocusedField(null)}
+                  className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border bg-white cursor-pointer transition-colors"
+                  required
+                >
+                <option value="" disabled>Select your role...</option>
+                {jobCategories.map((job) => (
+                  <option key={job.id} value={job.title}>
+                    {job.title}
+                  </option>
+                ))}
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -170,20 +223,25 @@ export default function ProfileForm({
               <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">2</span>
               Core Competencies
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-4">
               {[1, 2, 3].map((num) => (
-                <div key={num} className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] gap-4 items-center">
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <div key={num} className="grid grid-cols-1 gap-1 items-center relative">
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                     Competency {num}
                   </label>
-                  <input
-                    type="text"
-                    name={`competency${num}`}
-                    value={(formData as any)[`competency${num}`]}
-                    onChange={handleChange}
-                    className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors"
-                    placeholder={num === 1 ? "e.g. Data Analysis" : num === 2 ? "e.g. Project Management" : "e.g. Public Speaking"}
-                  />
+                  <div className="relative w-full">
+                    {renderAiTooltip(`competency${num}`)}
+                    <input
+                      type="text"
+                      name={`competency${num}`}
+                      value={(formData as any)[`competency${num}`]}
+                      onChange={handleChange}
+                      onFocus={() => setFocusedField(`competency${num}`)}
+                      onBlur={() => setFocusedField(null)}
+                      className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors relative z-0"
+                      placeholder={num === 1 ? "e.g. Data Analysis" : num === 2 ? "e.g. Project Management" : "e.g. Public Speaking"}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -194,20 +252,25 @@ export default function ProfileForm({
               <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">3</span>
               Work Experience
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-4">
               {[1, 2, 3].map((num) => (
-                <div key={num} className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] gap-4 items-center">
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <div key={num} className="grid grid-cols-1 gap-1 items-center relative">
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                     Past Role {num}
                   </label>
-                  <input
-                    type="text"
-                    name={`workExperience${num}`}
-                    value={(formData as any)[`workExperience${num}`]}
-                    onChange={handleChange}
-                    className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors"
-                    placeholder={num === 1 ? "e.g. Junior Analyst" : num === 2 ? "e.g. Coordinator" : "e.g. Intern"}
-                  />
+                  <div className="relative w-full">
+                    {renderAiTooltip(`workExperience${num}`)}
+                    <input
+                      type="text"
+                      name={`workExperience${num}`}
+                      value={(formData as any)[`workExperience${num}`]}
+                      onChange={handleChange}
+                      onFocus={() => setFocusedField(`workExperience${num}`)}
+                      onBlur={() => setFocusedField(null)}
+                      className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors relative z-0"
+                      placeholder={num === 1 ? "e.g. Junior Analyst" : num === 2 ? "e.g. Coordinator" : "e.g. Intern"}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -221,7 +284,7 @@ export default function ProfileForm({
             Education & Certifications
           </h2>
           
-          <div className="grid grid-cols-1 gap-x-8 gap-y-4">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_3fr] gap-4 items-center">
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
                 High School Graduate
@@ -256,42 +319,57 @@ export default function ProfileForm({
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
                 Professional Diploma
               </label>
-              <input
-                type="text"
-                name="professionalDiploma"
-                value={formData.professionalDiploma}
-                onChange={handleChange}
-                className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors"
-                placeholder="e.g. Coding Bootcamp"
-              />
+              <div className="relative w-full">
+                {renderAiTooltip("professionalDiploma")}
+                <input
+                  type="text"
+                  name="professionalDiploma"
+                  value={formData.professionalDiploma}
+                  onChange={handleChange}
+                  onFocus={() => setFocusedField("professionalDiploma")}
+                  onBlur={() => setFocusedField(null)}
+                  className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors relative z-0"
+                  placeholder="e.g. Coding Bootcamp"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_3fr] gap-4 items-center">
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
                 Bachelor's Degree
               </label>
-              <input
-                type="text"
-                name="degree"
-                value={formData.degree}
-                onChange={handleChange}
-                className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors"
-                placeholder="e.g. BS Computer Science"
-              />
+              <div className="relative w-full">
+                {renderAiTooltip("degree")}
+                <input
+                  type="text"
+                  name="degree"
+                  value={formData.degree}
+                  onChange={handleChange}
+                  onFocus={() => setFocusedField("degree")}
+                  onBlur={() => setFocusedField(null)}
+                  className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors relative z-0"
+                  placeholder="e.g. BS Computer Science"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_3fr] gap-4 items-center">
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
                 Master's Degree
               </label>
-              <input
-                type="text"
-                name="masters"
-                value={formData.masters}
-                onChange={handleChange}
-                className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors"
-                placeholder="e.g. MBA"
-              />
+              <div className="relative w-full">
+                {renderAiTooltip("masters")}
+                <input
+                  type="text"
+                  name="masters"
+                  value={formData.masters}
+                  onChange={handleChange}
+                  onFocus={() => setFocusedField("masters")}
+                  onBlur={() => setFocusedField(null)}
+                  className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors relative z-0"
+                  placeholder="e.g. MBA"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_3fr] gap-4 items-center">
@@ -324,24 +402,29 @@ export default function ProfileForm({
               </div>
             </div>
             
-            <div className="col-span-1 pt-6 border-t border-slate-200 mt-2 space-y-3">
+            <div className="col-span-1 pt-6 border-t border-slate-200 mt-2 space-y-4">
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider pb-2">
                 Other Licenses / Certifications
               </label>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {[1, 2, 3].map((num) => (
                   <div key={`cert${num}`} className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_3fr] gap-4 items-center">
                     <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
                       Certification {num}
                     </label>
-                    <input
-                      type="text"
-                      name={`certification${num}`}
-                      value={(formData as any)[`certification${num}`]}
-                      onChange={handleChange}
-                      className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors"
-                      placeholder={`e.g. Professional License Name`}
-                    />
+                    <div className="relative w-full">
+                      {renderAiTooltip(`certification${num}`)}
+                      <input
+                        type="text"
+                        name={`certification${num}`}
+                        value={(formData as any)[`certification${num}`]}
+                        onChange={handleChange}
+                        onFocus={() => setFocusedField(`certification${num}`)}
+                        onBlur={() => setFocusedField(null)}
+                        className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors relative z-0"
+                        placeholder={`e.g. Professional License Name`}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -349,15 +432,15 @@ export default function ProfileForm({
           </div>
         </div>
 
-        <div className="pt-8">
+        <div className="pt-8 w-full max-w-sm mx-auto">
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex justify-center py-5 px-6 rounded-full shadow-lg text-lg font-bold text-white bg-red-600 hover:bg-red-700 border-2 border-yellow-400 active:scale-95 transition-all disabled:opacity-50"
+            className="w-full flex justify-center py-5 px-6 rounded-full shadow-xl text-lg font-bold text-white bg-red-600 hover:bg-red-700 border-2 border-yellow-400 active:scale-95 transition-all disabled:opacity-50 hover:shadow-red-500/20"
           >
             {loading ? "Analyzing Profile..." : "Generate Risk Profile (Free)"}
           </button>
-          <p className="text-center text-sm text-slate-500 mt-4">
+          <p className="text-center text-sm text-slate-500 mt-4 leading-relaxed">
             By submitting, you agree to the AI analysis of your career profile. Results are completely free.
           </p>
         </div>

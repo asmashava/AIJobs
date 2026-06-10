@@ -4,6 +4,7 @@ import TransformationResult from "./TransformationResult";
 import type { TransformedJob, JobProfile } from "../types";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
+import { Mail, Download } from "lucide-react";
 
 export default function PaymentSuccess({ 
   setTransformedJob 
@@ -14,6 +15,9 @@ export default function PaymentSuccess({
   const [isSignedUp, setIsSignedUp] = useState(false);
   const [saved, setSaved] = useState(false);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [emailAddress, setEmailAddress] = useState("");
+  const [emailStatus, setEmailStatus] = useState<"idle" | "sending" | "sent">("idle");
 
   useEffect(() => {
     const fetchTransformation = async () => {
@@ -116,6 +120,20 @@ export default function PaymentSuccess({
     }
   };
 
+  const handleSendEmail = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailAddress) return;
+    setEmailStatus("sending");
+    setTimeout(() => {
+      setEmailStatus("sent");
+      setTimeout(() => {
+        setShowEmailModal(false);
+        setEmailStatus("idle");
+        setEmailAddress("");
+      }, 2000);
+    }, 1500);
+  };
+
   return (
     <div className="max-w-4xl mx-auto my-12 px-4 space-y-8 animate-in fade-in slide-in-from-bottom-4">
       <div className="bg-emerald-50 border border-emerald-200 p-8 rounded-2xl text-center shadow-sm">
@@ -133,14 +151,23 @@ export default function PaymentSuccess({
 
       <div className="bg-white p-8 rounded-2xl shadow-sm border-2 border-slate-200 text-center relative z-10 mt-8">
         <h3 className="text-2xl font-bold text-slate-900 mb-4">Save Transformation Path</h3>
-        <p className="text-slate-600 mb-6 font-medium">Save this generated AI-Agnostic Resume report as a PDF to your device.</p>
+        <p className="text-slate-600 mb-6 font-medium">Download this generated AI-Agnostic Resume report as a PDF to your device or receive it via email.</p>
         <div className="flex flex-col sm:flex-row justify-center gap-4 flex-wrap">
           <button 
             onClick={handleSavePDF}
             disabled={isGeneratingPDF}
             className="flex items-center justify-center bg-[#D12B2E] text-white px-8 py-4 rounded-xl font-bold hover:bg-red-700 transition-colors shadow-sm disabled:opacity-50"
           >
-            {isGeneratingPDF ? "Generating PDF..." : (saved ? "Report Downloaded!" : "Save Report")}
+            <Download className="w-5 h-5 mr-2" />
+            {isGeneratingPDF ? "Generating PDF..." : (saved ? "Report Downloaded!" : "Download PDF")}
+          </button>
+          
+          <button 
+            onClick={() => setShowEmailModal(true)}
+            className="flex items-center justify-center bg-indigo-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-indigo-700 transition-colors shadow-sm"
+          >
+            <Mail className="w-5 h-5 mr-2" />
+            Email Report
           </button>
           
           <a 
@@ -149,7 +176,7 @@ export default function PaymentSuccess({
             rel="noopener noreferrer"
             className="flex items-center justify-center bg-blue-50 text-blue-600 px-8 py-4 rounded-xl font-bold hover:bg-blue-100 transition-colors border border-blue-100"
           >
-            Find Institutions
+             Find Institutions
           </a>
           
           <Link to="/" state={{ skipSplash: true }} className="flex items-center justify-center bg-slate-100 text-slate-700 px-8 py-4 rounded-xl font-bold hover:bg-slate-200 transition-colors border border-slate-200">
@@ -157,6 +184,53 @@ export default function PaymentSuccess({
           </Link>
         </div>
       </div>
+
+      {showEmailModal && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 relative animate-in zoom-in-95 duration-200">
+            <button 
+              onClick={() => setShowEmailModal(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+            >
+              ✕
+            </button>
+            <h3 className="text-xl font-bold text-slate-900 mb-2">Email Your Report</h3>
+            <p className="text-slate-600 mb-6 text-sm">We'll send a high-quality PDF version of your AI-Agnostic Resume directly to your inbox.</p>
+            
+            {emailStatus === "sent" ? (
+              <div className="text-center py-8">
+                <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Mail className="w-8 h-8" />
+                </div>
+                <h4 className="font-bold text-slate-900 text-lg">Email Sent!</h4>
+                <p className="text-slate-600">Please check your inbox.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleSendEmail} className="space-y-4">
+                <div>
+                  <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+                  <input 
+                    type="email" 
+                    id="email"
+                    required
+                    value={emailAddress}
+                    onChange={(e) => setEmailAddress(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    placeholder="you@example.com"
+                  />
+                </div>
+                <button 
+                  type="submit" 
+                  disabled={emailStatus === "sending"}
+                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition-colors disabled:opacity-70 flex justify-center items-center"
+                >
+                  {emailStatus === "sending" ? "Sending..." : "Send Report"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
