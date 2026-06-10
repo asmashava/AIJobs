@@ -124,7 +124,7 @@ export default function PaymentSuccess({
               >
                 Find Institutions
               </a>
-              <Link to="/" className="flex items-center justify-center bg-slate-100 text-slate-700 px-8 py-4 rounded-xl font-bold hover:bg-slate-200 transition-colors border border-slate-200">
+              <Link to="/" state={{ skipSplash: true }} className="flex items-center justify-center bg-slate-100 text-slate-700 px-8 py-4 rounded-xl font-bold hover:bg-slate-200 transition-colors border border-slate-200">
                 Don't Save, Exit
               </Link>
             </div>
