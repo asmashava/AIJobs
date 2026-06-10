@@ -161,34 +161,36 @@ app.post('/api/transform', async (req, res) => {
     Job Profile: ${JSON.stringify(profile)}
     
     CRITICAL: 
-    - The 'recommendedTrainingInstitute' MUST be a generic, realistic-sounding institution name (e.g., "Global Technology Academy", "Institute of Advanced AI").
-    - DO NOT use any real-world brand names such as Coursera, Harvard, IBM, Udemy, edX, etc.
+    - The output MUST be in the format of a futuristic "AI Agnostic Resume" (set in 2026-2027).
+    - The 'recommendedTrainingInstitute' MUST be a generic, realistic-sounding institution name (e.g., "Global Technology Academy", "Institute of Advanced AI"). DO NOT use any real-world brand names such as Coursera, Harvard, IBM, Udemy, edX, etc.
     - Be comprehensive by including multiple skills and tools.
     
-    Example logic matching to follow:
-    Job Category: Law Enforcement
-    Original Job Title: Police Officer
-    New Job Transformation: AI-Enhanced Police Officer
-    Institute: Global Police AI Academy
-    Course Category - Technical: Advanced GenAI Policing Professional Certificate
-    Course Category - Strategic: GenAI Assisted Problem Solving
-    Course Category - Operational: AI Assisted Policing Implementation Strategy
-    
-    Now provide a personalized result for the provided user Job Profile above.
     Return ONLY a valid JSON object in exactly this format, with no markdown formatting:
     {
-      "newJobTitle": "AI-Enhanced Police Officer",
-      "recommendedTrainingInstitute": "Global Police AI Academy",
-      "course": "Advanced GenAI Professional Certificate",
-      "skillsGained": [
-        { "category": "Technical", "skill": "Advanced GenAI Policing" },
-        { "category": "Strategic", "skill": "GenAI Assisted Problem Solving" },
-        { "category": "Operational", "skill": "AI Assisted Policing Implementation Strategy" }
+      "newJobTitle": "AI-Augmented Marketing Strategist",
+      "professionalSynopsis": "Future-ready professional with native fluency in generative AI workflows...",
+      "futuristicSkillsMatrix": [
+        { "category": "AI Collaboration & Governance", "skills": ["LLM Prompt Engineering", "Autonomous Agent Orchestration"] }
       ],
-      "toolsLearned": [
-        { "category": "Frameworks", "tool": "TensorFlow, PyTorch" },
-        { "category": "Platforms", "tool": "Google Cloud AI" }
-      ]
+      "certifiedEducation": [
+        { "credential": "Master of Autonomous Systems", "institution": "Global Technology Academy", "focus": "Human-AI co-decision models", "year": "2026" }
+      ],
+      "professionalExperience": [
+        { "title": "Synthetic Intelligence Analyst", "organization": "Decentralized DAO", "duration": "Jan 2025 – Present", "achievements": ["Co-led migration...", "Designed a human-in-the-loop..."] }
+      ],
+      "projects": [
+        { "title": "Project Synthesia", "description": "Designed an AI agent..." }
+      ],
+      "technicalTools": [
+        { "category": "AI Marketing Suites", "tools": "Jasper.ai, Copy.ai" }
+      ],
+      "adaptabilityMetrics": [
+        "AI Literacy Score (Certified): 98th percentile"
+      ],
+      "languagesAndInterfaces": [
+        "Neural APIs: GPT integration (read/write)"
+      ],
+      "philosophy": "I do not compete with AI. I compete with professionals who fear it."
     }`;
 
     const resultText = await generateTransformation(prompt);
@@ -207,16 +209,33 @@ async function generateTransformation(prompt: string, maxRetries = 3) {
     console.log("No GEMINI_API_KEY present, using mock transformation profile.");
     return JSON.stringify({
       newJobTitle: "AI Development Analyst",
-      recommendedTrainingInstitute: "Global AI Academy",
-      course: "Prompt Engineering Specialization",
-      skillsGained: [
-        { category: "AI Tools", skill: "Prompt Design" },
-        { category: "Strategic", skill: "AI Implementation Strategy" }
+      professionalSynopsis: "Future-ready software professional specializing in generative AI workflows, synthetic data modeling, and LLM orchestration. Proven track record of transforming AI disruption into exponential productivity gains.",
+      futuristicSkillsMatrix: [
+        { category: "AI Collaboration", skills: ["LLM Prompt Engineering", "Autonomous Agent Orchestration"] },
+        { category: "Predictive Analytics", skills: ["Causal AI", "Real-time Emotion Prediction"] }
       ],
-      toolsLearned: [
-        { category: "LLMs", tool: "ChatGPT" },
-        { category: "Frameworks", tool: "LangChain" }
-      ]
+      certifiedEducation: [
+        { credential: "Post-Graduate Certificate in Prompt Architecture", institution: "Global AI Academy", focus: "Zero-shot reasoning", year: "2025" }
+      ],
+      professionalExperience: [
+        { title: "AI Process Transformation Specialist", organization: "OmniVerse Tech", duration: "July 2024 - Present", achievements: ["Replaced obsolete manual workflows with LLM orchestration.", "Created internal AI Readiness Score."] }
+      ],
+      projects: [
+        { title: "VeriPrompt Framework", description: "Authored a bias-testing framework for LLM-generated copy." }
+      ],
+      technicalTools: [
+        { category: "Frameworks", tools: "LangChain, AutoGPT" },
+        { category: "LLMs", tools: "ChatGPT, Claude, Gemini" }
+      ],
+      adaptabilityMetrics: [
+        "AI Literacy Score: 98th percentile",
+        "Learning Velocity: 4 new tools/month"
+      ],
+      languagesAndInterfaces: [
+        "Human Languages: English",
+        "Neural APIs: GPT-7 integration"
+      ],
+      philosophy: "I do not compete with AI. I compete with those who fear it."
     });
   }
 

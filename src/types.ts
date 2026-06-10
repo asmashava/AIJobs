@@ -23,10 +23,21 @@ export interface RiskProfile {
 
 export interface TransformedJob {
   newJobTitle: string;
-  recommendedTrainingInstitute: string;
-  course: string;
-  skillsGained: { category: string; skill: string }[];
-  toolsLearned: { category: string; tool: string }[];
+  professionalSynopsis: string;
+  futuristicSkillsMatrix: { category: string; skills: string[] }[];
+  certifiedEducation: { credential: string; institution: string; focus: string; year: string }[];
+  professionalExperience: { title: string; organization: string; duration: string; achievements: string[] }[];
+  projects: { title: string; description: string }[];
+  technicalTools: { category: string; tools: string }[];
+  adaptabilityMetrics: string[];
+  languagesAndInterfaces: string[];
+  philosophy: string;
+  
+  // Optional legacy fields for fallback or logic that relies on them
+  recommendedTrainingInstitute?: string;
+  course?: string;
+  skillsGained?: { category: string; skill: string }[];
+  toolsLearned?: { category: string; tool: string }[];
 }
 
 export interface ToastMessage {
