@@ -340,8 +340,9 @@ app.post('/api/assistant/tip', async (req, res) => {
 });
 
 app.get('/api/payments/paypal/config', (req, res) => {
+  const clientId = process.env.PAYPAL_CLIENT_ID || process.env.VITE_PAYPAL_CLIENT_ID || null;
   res.json({
-    clientId: process.env.VITE_PAYPAL_CLIENT_ID || process.env.PAYPAL_CLIENT_ID || null
+    clientId: clientId && clientId.trim() !== '' ? clientId.trim() : null
   });
 });
 
@@ -353,7 +354,8 @@ app.post('/api/payments/paypal/create-order', async (req, res) => {
     // Calculate total
     const total = cart.reduce((sum: number, item: any) => sum + (item.price * item.quantity), 0);
     
-    const PAYPAL_CLIENT_ID = process.env.VITE_PAYPAL_CLIENT_ID || process.env.PAYPAL_CLIENT_ID;
+    const _rawClientId = process.env.PAYPAL_CLIENT_ID || process.env.VITE_PAYPAL_CLIENT_ID || null;
+    const PAYPAL_CLIENT_ID = _rawClientId && _rawClientId.trim() !== '' ? _rawClientId.trim() : null;
     const PAYPAL_SECRET_KEY = process.env.PAYPAL_SECRET_KEY;
     
     if (!PAYPAL_CLIENT_ID || !PAYPAL_SECRET_KEY) {
@@ -421,7 +423,8 @@ app.post('/api/payments/paypal/capture-order', async (req, res) => {
   try {
     const { orderId } = req.body;
 
-    const PAYPAL_CLIENT_ID = process.env.VITE_PAYPAL_CLIENT_ID || process.env.PAYPAL_CLIENT_ID;
+    const _rawClientId = process.env.PAYPAL_CLIENT_ID || process.env.VITE_PAYPAL_CLIENT_ID || null;
+    const PAYPAL_CLIENT_ID = _rawClientId && _rawClientId.trim() !== '' ? _rawClientId.trim() : null;
     const PAYPAL_SECRET_KEY = process.env.PAYPAL_SECRET_KEY;
     
     // Note: since we're using a mockOrderId for fallback, we can simulate a capture success:
