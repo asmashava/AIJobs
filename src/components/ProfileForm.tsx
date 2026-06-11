@@ -2,6 +2,7 @@ import type React from "react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { jobCategories } from "../data";
+import { jobMappings } from "../jobMappingData";
 import type { JobProfile, RiskProfile } from "../types";
 import { Loader2, Sparkles, Wand2 } from "lucide-react";
 
@@ -81,18 +82,23 @@ export default function ProfileForm({
   };
 
   const getAiSuggestion = (fieldName: string) => {
+    let mapping = jobMappings.find((m) => m.originalTitle === formData.jobTitle || m.category === formData.jobTitle);
+    if (!mapping && jobMappings.length > 0) {
+      mapping = jobMappings[0]; // fallback
+    }
+
     const suggestions: Record<string, string> = {
       jobTitle: "e.g. Data Scientist, AI Strategist, Product Manager",
-      competency1: "e.g. Analyzed datasets to extract actionable insights",
-      competency2: "e.g. Cross-functional Leadership & Agile Delivery",
-      competency3: "e.g. Generative AI Prompt Engineering",
-      workExperience1: "e.g. Senior Operations Analyst",
-      workExperience2: "e.g. Product Marketing Manager",
-      workExperience3: "e.g. Customer Success Intern",
-      professionalDiploma: "e.g. Full-Stack Web Development Bootcamp",
+      competency1: mapping ? `e.g. ${mapping.technical}` : "e.g. Analyzed datasets to extract actionable insights",
+      competency2: mapping ? `e.g. ${mapping.strategic}` : "e.g. Cross-functional Leadership & Agile Delivery",
+      competency3: mapping ? `e.g. ${mapping.operational}` : "e.g. Generative AI Prompt Engineering",
+      workExperience1: mapping ? `e.g. Senior ${mapping.originalTitle}` : "e.g. Senior Operations Analyst",
+      workExperience2: mapping ? `e.g. ${mapping.originalTitle} Manager` : "e.g. Product Marketing Manager",
+      workExperience3: mapping ? `e.g. Junior ${mapping.originalTitle}` : "e.g. Customer Success Intern",
+      professionalDiploma: mapping ? `e.g. ${mapping.course}` : "e.g. Full-Stack Web Development Bootcamp",
       degree: "e.g. B.S. Computer Science",
       masters: "e.g. Master of Business Administration (MBA)",
-      certification1: "e.g. AWS Certified Solutions Architect",
+      certification1: mapping ? `e.g. ${mapping.institute} Certification` : "e.g. AWS Certified Solutions Architect",
       certification2: "e.g. Certified Scrum Master (CSM)",
       certification3: "e.g. Project Management Professional (PMP)",
     };

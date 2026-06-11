@@ -7,6 +7,7 @@ import fs from 'fs';
 import crypto from 'crypto-js';
 import url from 'url';
 import axios from 'axios';
+import { jobMappings } from './src/jobMappingData';
 
 class PayLink {
   config = {
@@ -157,12 +158,23 @@ app.post('/api/transform', async (req, res) => {
       date: new Date().toISOString()
     });
 
+    const mapping = jobMappings.find((m) => m.originalTitle === profile.jobTitle || m.category === profile.jobTitle);
+    const mappingInfo = mapping ? `Use this specific realistic transformation data as a baseline for generation:
+    - New Job Title: ${mapping.newJobTransformation}
+    - Institute: ${mapping.institute}
+    - Course: ${mapping.course}
+    - Technical Skills: ${mapping.technical}
+    - Strategic Skills: ${mapping.strategic}
+    - Operational Skills: ${mapping.operational}` : '';
+
     const prompt = `Given this user's current Job Profile, generate a matching and realistic AI Transformation Jobs recommendation as if using a dataset with 'AIJobs' and 'Courses' tables.
     Job Profile: ${JSON.stringify(profile)}
+    ${mappingInfo}
     
     CRITICAL: 
     - The output MUST be in the format of a futuristic "AI Agnostic Resume" (set in 2026-2027).
-    - The 'recommendedTrainingInstitute' MUST be a generic, realistic-sounding institution name (e.g., "Global Technology Academy", "Institute of Advanced AI"). DO NOT use any real-world brand names such as Coursera, Harvard, IBM, Udemy, edX, etc.
+    - If baseline data is provided above, you MUST use the provided New Job Title, Institute, Course, and heavily incorporate the skills data provided into the broader resume fields.
+    - DO NOT use any real-world brand names such as Coursera, Harvard, IBM, Udemy, edX, etc. for any institutions.
     - Be comprehensive by including multiple skills and tools.
     
     Return ONLY a valid JSON object in exactly this format, with no markdown formatting:
