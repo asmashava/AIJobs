@@ -57,7 +57,7 @@ export default function PaymentGate({
              <PayPalCheckout
                storeId="aijobs-kaziwai"
                cart={[{ id: "ai-transition-plan", name: "Personal AI Transition Plan", price: 10.00, quantity: 1 }]}
-               customerName={profile.skills?.join(", ") || "Customer"}
+               customerName={profile.jobTitle || "Customer"}
                customerEmail="user@example.com"
                fulfillment="DIGITAL"
                shippingAddress=""

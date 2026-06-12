@@ -158,43 +158,56 @@ app.post('/api/transform', async (req, res) => {
       date: new Date().toISOString()
     });
 
-    const mapping = jobMappings.find((m) => m.originalTitle === profile.jobTitle || m.category === profile.jobTitle);
-    const mappingInfo = mapping ? `Use this specific realistic transformation data as a baseline for generation:
+    const mapping = jobMappings.find(
+      (m) =>
+        m.originalTitle.toLowerCase() === profile.jobTitle.toLowerCase() ||
+        m.category.toLowerCase() === profile.jobTitle.toLowerCase()
+    );
+
+    const mappingInfo = mapping
+      ? `BASE TRANSFORMATION TARGET:
     - New Job Title: ${mapping.newJobTransformation}
     - Institute: ${mapping.institute}
     - Course: ${mapping.course}
-    - Technical Skills: ${mapping.technical}
-    - Strategic Skills: ${mapping.strategic}
-    - Operational Skills: ${mapping.operational}` : '';
+    - Primary Technical Shifts: ${mapping.technical}
+    - Primary Strategic Shifts: ${mapping.strategic}
+    - Primary Operational Shifts: ${mapping.operational}`
+      : `BASE TRANSFORMATION TARGET:
+    - You must invent a highly plausible "AI-Augmented" or "Autonomous" job title that naturally evolves from "${profile.jobTitle}".
+    - Invent a futuristic AI institute and specific certification course.`;
 
-    const prompt = `Given this user's current Job Profile, generate a matching and realistic AI Transformation Jobs recommendation as if using a dataset with 'AIJobs' and 'Courses' tables.
-    Job Profile: ${JSON.stringify(profile)}
+    const prompt = `You are an expert AI Career Transition Architect. Given the user's current Job Profile and the BASE TRANSFORMATION TARGET, generate a tailored and highly convincing AI Transformation Professional Resume.
+
+    CURRENT USER PROFILE:
+    ${JSON.stringify(profile, null, 2)}
+    
     ${mappingInfo}
     
-    CRITICAL: 
-    - The output MUST be in the format of a futuristic "AI Agnostic Resume" (set in 2026-2027).
-    - If baseline data is provided above, you MUST use the provided New Job Title, Institute, Course, and heavily incorporate the skills data provided into the broader resume fields.
-    - DO NOT use any real-world brand names such as Coursera, Harvard, IBM, Udemy, edX, etc. for any institutions.
-    - Be comprehensive by including multiple skills and tools.
+    CRITICAL INSTRUCTIONS: 
+    1. EXPLICITLY BLEND THE DATA: Take the user's current competencies (competency1, competency2, competency3) and past experiences, and intelligently upgrade/translate them into the new AI context using the Base Transformation Target skills as inspiration. The output MUST feel like their actual past profile was "levelled up" for the AI era.
+    2. RESUME FORMAT: The output MUST be in the format of a futuristic "AI-Augmented Resume" (set in 2026-2027).
+    3. If baseline data is provided above, you MUST explicitly use the provided New Job Title, Institute, Course, and heavily weave the technical/strategic/operational shifts into the resume fields.
+    4. NO REAL BRAND NAMES: DO NOT use any real-world brand names such as Coursera, Harvard, IBM, Udemy, edX, etc. for any institutions. Instead use futuristic, fictional institutes (e.g., Global Academy for Autonomous Systems).
+    5. BE COMPREHENSIVE: Include multiple skills, specific AI tools, and adapt their reported projects into an AI context.
     
     Return ONLY a valid JSON object in exactly this format, with no markdown formatting:
     {
       "newJobTitle": "AI-Augmented Marketing Strategist",
-      "professionalSynopsis": "Future-ready professional with native fluency in generative AI workflows...",
+      "professionalSynopsis": "Future-ready professional with native fluency in generative AI workflows. Successfully transitioned from traditional [User's Old Job] to orchestrating autonomous agents...",
       "futuristicSkillsMatrix": [
-        { "category": "AI Collaboration & Governance", "skills": ["LLM Prompt Engineering", "Autonomous Agent Orchestration"] }
+        { "category": "AI Collaboration & Governance", "skills": ["LLM Prompt Engineering", "Autonomous Agent Orchestration", "[Upgrade of their Competency 1]"] }
       ],
       "certifiedEducation": [
-        { "credential": "Master of Autonomous Systems", "institution": "Global Technology Academy", "focus": "Human-AI co-decision models", "year": "2026" }
+        { "credential": "[New Course Name]", "institution": "[New Institute Name]", "focus": "[Relevant Focus]", "year": "2026" }
       ],
       "professionalExperience": [
-        { "title": "Synthetic Intelligence Analyst", "organization": "Decentralized DAO", "duration": "Jan 2025 – Present", "achievements": ["Co-led migration...", "Designed a human-in-the-loop..."] }
+        { "title": "[New Job Title]", "organization": "Decentralized DAO", "duration": "Jan 2025 – Present", "achievements": ["[Achievement upgrading their Work Exp 1]", "[Achievement upgrading their Work Exp 2]"] }
       ],
       "projects": [
-        { "title": "Project Synthesia", "description": "Designed an AI agent..." }
+        { "title": "[AI evolution of their Recent Project]", "description": "Designed an AI agent..." }
       ],
       "technicalTools": [
-        { "category": "AI Marketing Suites", "tools": "Jasper.ai, Copy.ai" }
+        { "category": "AI Frameworks", "tools": "LangChain, Vector Stores, Custom Tools" }
       ],
       "adaptabilityMetrics": [
         "AI Literacy Score (Certified): 98th percentile"
@@ -263,11 +276,16 @@ async function generateTransformation(prompt: string, maxRetries = 3) {
       if (attempt === maxRetries) {
         console.error('Gemini API failed after retries, using fallback mock.', error);
         return JSON.stringify({
-          newJobTitle: "AI Development Analyst",
-          recommendedTrainingInstitute: "Coursera",
-          course: "Prompt Engineering Specialization",
-          skillsGained: [{ category: "AI Tools", skill: "Prompt Design" }],
-          toolsLearned: [{ category: "LLMs", tool: "ChatGPT" }]
+          newJobTitle: "AI Optimization Analyst",
+          professionalSynopsis: "AI-Augmented technical professional focused on system optimizations.",
+          futuristicSkillsMatrix: [{ category: "AI Tools", skills: ["Prompt Design"] }],
+          certifiedEducation: [{ credential: "AI Bootcamp", institution: "Tech Institute", focus: "Applied Analytics", year: "2026" }],
+          professionalExperience: [{ title: "Optimization Analyst", organization: "Global Corp", duration: "Jan 2025 - Present", achievements: ["Streamlined workflows"] }],
+          projects: [{ title: "Workflow Automation", description: "Deployed custom scripts" }],
+          technicalTools: [{ category: "LLMs", tools: "ChatGPT" }],
+          adaptabilityMetrics: ["High learning agility"],
+          languagesAndInterfaces: ["GPT integration"],
+          philosophy: "Always learning."
         });
       }
       console.log(`Transformation Attempt ${attempt} failed, retrying...`);
@@ -552,7 +570,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  app.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 }

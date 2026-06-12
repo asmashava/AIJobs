@@ -20,6 +20,9 @@ import Login from "./components/Login";
 import { PrivacyPolicy } from "./components/PrivacyPolicy";
 import { TermsOfService } from "./components/TermsOfService";
 import { FutureWorkBlog } from "./components/FutureWorkBlog";
+import { BlogDevOpsLLM } from "./components/BlogDevOpsLLM";
+import { BlogGlobalITSummit } from "./components/BlogGlobalITSummit";
+import { BlogPostgresTuning } from "./components/BlogPostgresTuning";
 import { RiskMethodologies } from "./components/RiskMethodologies";
 import { AboutAIJobs } from "./components/AboutAIJobs";
 import { HelpCenter } from "./components/HelpCenter";
@@ -66,6 +69,18 @@ export default function App() {
           <Route 
             path="/blog" 
             element={<FutureWorkBlog />} 
+          />
+          <Route 
+            path="/blog/llms-in-enterprise-devops" 
+            element={<BlogDevOpsLLM />} 
+          />
+          <Route 
+            path="/blog/kaziwai-global-it-summit-2026" 
+            element={<BlogGlobalITSummit />} 
+          />
+          <Route 
+            path="/blog/postgresql-tuning-ecommerce" 
+            element={<BlogPostgresTuning />} 
           />
           <Route 
             path="/about" 

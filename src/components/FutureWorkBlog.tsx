@@ -1,5 +1,6 @@
 import React from 'react';
-import { Calendar, ArrowRight, User } from 'lucide-react';
+import { Calendar, ArrowRight, User, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const mockPosts = [
   {
@@ -9,7 +10,8 @@ const mockPosts = [
     date: "April 15, 2026",
     author: "Kaziwai Engineering Team",
     image: "https://images.unsplash.com/photo-1555949963-aa79dcee981c?auto=format&fit=crop&w=800&q=80",
-    excerpt: "Integrating LLMs into your CI/CD pipeline is no longer optional. Discover how AI transforms deployment speeds and error remediation."
+    excerpt: "Integrating LLMs into your CI/CD pipeline is no longer optional. Discover how AI transforms deployment speeds and error remediation.",
+    path: "/blog/llms-in-enterprise-devops"
   },
   {
     id: 2,
@@ -18,7 +20,8 @@ const mockPosts = [
     date: "March 28, 2026",
     author: "PR Department",
     image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80",
-    excerpt: "We were thrilled to showcase kJobs at the recent Global IT Summit. Our keynote covered the shift to algorithmic recruitment and verifiable credentials."
+    excerpt: "We were thrilled to showcase kJobs at the recent Global IT Summit. Our keynote covered the shift to algorithmic recruitment and verifiable credentials.",
+    path: "/blog/kaziwai-global-it-summit-2026"
   },
   {
     id: 3,
@@ -27,7 +30,8 @@ const mockPosts = [
     date: "February 12, 2026",
     author: "DB Architecture Team",
     image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80",
-    excerpt: "A deep dive into indexing strategies and connection pooling configurations that powered kPOS through massive Black Friday workloads."
+    excerpt: "A deep dive into indexing strategies and connection pooling configurations that powered kPOS through massive Black Friday workloads.",
+    path: "/blog/postgresql-tuning-ecommerce"
   }
 ];
 
@@ -36,6 +40,10 @@ export function FutureWorkBlog() {
     <div className="w-full bg-slate-50 min-h-screen py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
+        <Link to="/" state={{ skipSplash: true }} className="inline-flex items-center gap-2 text-slate-500 hover:text-[#D12B2E] transition-colors font-medium mb-8">
+          <ArrowLeft size={18} /> Back to Home
+        </Link>
+
         <div className="text-center mb-16">
           <h1 className="text-4xl md:text-5xl font-extrabold text-[#D12B2E] mb-4">Tech News & Sociable Events</h1>
           <div className="h-1 w-20 bg-yellow-400 mx-auto rounded-full mb-6 relative"></div>
@@ -61,15 +69,25 @@ export function FutureWorkBlog() {
                   <div className="flex items-center gap-1"><User size={14} className="text-yellow-600"/> {post.author}</div>
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 mb-3 leading-snug">
-                  <a href="#" className="hover:text-[#D12B2E] transition-colors">{post.title}</a>
+                  {post.path ? (
+                    <Link to={post.path} className="hover:text-[#D12B2E] transition-colors">{post.title}</Link>
+                  ) : (
+                    <a href="#" className="hover:text-[#D12B2E] transition-colors">{post.title}</a>
+                  )}
                 </h3>
                 <p className="text-slate-600 leading-relaxed mb-6 flex-grow">
                   {post.excerpt}
                 </p>
                 <div className="mt-auto">
-                  <a href="#" className="inline-flex items-center gap-2 text-slate-900 font-bold hover:text-[#D12B2E] transition-colors group/link">
-                    Read Publication <ArrowRight size={18} className="transform group-hover/link:translate-x-1 transition-transform" />
-                  </a>
+                  {post.path ? (
+                    <Link to={post.path} className="inline-flex items-center gap-2 text-slate-900 font-bold hover:text-[#D12B2E] transition-colors group/link">
+                      Read Publication <ArrowRight size={18} className="transform group-hover/link:translate-x-1 transition-transform" />
+                    </Link>
+                  ) : (
+                    <a href="#" className="inline-flex items-center gap-2 text-slate-900 font-bold hover:text-[#D12B2E] transition-colors group/link">
+                      Read Publication <ArrowRight size={18} className="transform group-hover/link:translate-x-1 transition-transform" />
+                    </a>
+                  )}
                 </div>
               </div>
             </article>

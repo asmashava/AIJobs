@@ -59,6 +59,7 @@ export default function ProfileForm({
     };
   }, [loading]);
 
+  const [customJobTitle, setCustomJobTitle] = useState("");
   const [formData, setFormData] = useState<JobProfile>({
     jobTitle: "Software Engineer",
     competency1: "",
@@ -88,10 +89,10 @@ export default function ProfileForm({
     }
 
     const suggestions: Record<string, string> = {
-      jobTitle: "e.g. Data Scientist, AI Strategist, Product Manager",
+      jobTitle: "e.g. Data Scientist, Operations Manager, Product Manager",
       competency1: mapping ? `e.g. ${mapping.technical}` : "e.g. Analyzed datasets to extract actionable insights",
       competency2: mapping ? `e.g. ${mapping.strategic}` : "e.g. Cross-functional Leadership & Agile Delivery",
-      competency3: mapping ? `e.g. ${mapping.operational}` : "e.g. Generative AI Prompt Engineering",
+      competency3: mapping ? `e.g. ${mapping.operational}` : "e.g. Process Automation & Optimization",
       workExperience1: mapping ? `e.g. Senior ${mapping.originalTitle}` : "e.g. Senior Operations Analyst",
       workExperience2: mapping ? `e.g. ${mapping.originalTitle} Manager` : "e.g. Product Marketing Manager",
       workExperience3: mapping ? `e.g. Junior ${mapping.originalTitle}` : "e.g. Customer Success Intern",
@@ -122,10 +123,11 @@ export default function ProfileForm({
     e.preventDefault();
     setLoading(true);
     try {
+      const finalFormData = { ...formData, jobTitle: formData.jobTitle === "Other" ? customJobTitle : formData.jobTitle };
       const response = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(finalFormData),
       });
 
       await new Promise(resolve => setTimeout(resolve, 4000));
@@ -135,7 +137,7 @@ export default function ProfileForm({
       }
 
       const data = await response.json();
-      setProfile(formData);
+      setProfile(finalFormData);
       setRiskProfile(data);
       navigate("/risk");
     } catch (error) {
@@ -200,23 +202,31 @@ export default function ProfileForm({
                 Job Title
               </label>
               <div className="relative w-full">
-                {renderAiTooltip("jobTitle")}
                 <select
                   name="jobTitle"
                   value={formData.jobTitle}
                   onChange={handleChange}
-                  onFocus={() => setFocusedField("jobTitle")}
-                  onBlur={() => setFocusedField(null)}
                   className="block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border bg-white cursor-pointer transition-colors"
                   required
                 >
                 <option value="" disabled>Select your role...</option>
-                {jobCategories.map((job) => (
+                {[...jobCategories].sort((a, b) => a.title.localeCompare(b.title)).map((job) => (
                   <option key={job.id} value={job.title}>
                     {job.title}
                   </option>
                 ))}
+                <option value="Other">Other (Specify)</option>
                 </select>
+                {formData.jobTitle === "Other" && (
+                  <input
+                    type="text"
+                    value={customJobTitle}
+                    onChange={(e) => setCustomJobTitle(e.target.value)}
+                    className="mt-3 block w-full rounded-none border-slate-300 shadow-sm focus:border-yellow-400 focus:ring-yellow-400 text-sm p-2 border transition-colors"
+                    placeholder="Type your profession here..."
+                    required
+                  />
+                )}
               </div>
             </div>
           </div>
