@@ -218,7 +218,7 @@ app.post('/api/transform', async (req, res) => {
       "philosophy": "I do not compete with AI. I compete with professionals who fear it."
     }`;
 
-    const resultText = await generateTransformation(prompt);
+    const resultText = await generateTransformation(prompt, profile, mapping);
     const jsonResult = JSON.parse(resultText || "{}");
 
     res.json(jsonResult);
@@ -228,40 +228,45 @@ app.post('/api/transform', async (req, res) => {
   }
 });
 
-async function generateTransformation(prompt: string, maxRetries = 3) {
+async function generateTransformation(prompt: string, profile?: any, mapping?: any, maxRetries = 3) {
+  const getContextualFallback = () => {
+    const jobTitle = profile?.jobTitle || "Professional";
+    const mappedTitle = mapping?.newJobTransformation || `AI-Augmented ${jobTitle}`;
+    const skills = mapping?.technical ? [mapping.technical] : ["Prompt Engineering", "AI Workflow Automation"];
+    
+    return JSON.stringify({
+      newJobTitle: mappedTitle,
+      professionalSynopsis: `Future-ready professional building on a strong foundation as a ${jobTitle}, now specializing in AI-augmented operations and intelligent systems.`,
+      futuristicSkillsMatrix: [
+        { category: "Core AI Capabilities", skills: skills }
+      ],
+      certifiedEducation: [
+        { credential: mapping?.course || "Advanced AI Integration Certificate", institution: mapping?.institute || "Global AI Academy", focus: "Applied AI", year: "2026" }
+      ],
+      professionalExperience: [
+        { title: `Transitional ${jobTitle}`, organization: "Innovative Enterprise", duration: "Jan 2025 - Present", achievements: ["Spearheaded AI tool adoption in daily workflows.", "Optimized processes reducing manual effort by 40%."] }
+      ],
+      projects: [
+        { title: `${jobTitle} AI Optimization`, description: "Integrated LLMs into standard industry procedures." }
+      ],
+      technicalTools: [
+        { category: "AI Models & Frameworks", tools: "ChatGPT, Claude, Custom GPTs" }
+      ],
+      adaptabilityMetrics: [
+        "AI Literacy Score: 95th percentile",
+        "Learning Velocity: High"
+      ],
+      languagesAndInterfaces: [
+        "Natural Language Prompting"
+      ],
+      philosophy: "I leverage AI as a collaborative partner to exponentially increase value."
+    });
+  };
+
   const ai = getAIClient();
   if (!ai) {
     console.log("No GEMINI_API_KEY present, using mock transformation profile.");
-    return JSON.stringify({
-      newJobTitle: "AI Development Analyst",
-      professionalSynopsis: "Future-ready software professional specializing in generative AI workflows, synthetic data modeling, and LLM orchestration. Proven track record of transforming AI disruption into exponential productivity gains.",
-      futuristicSkillsMatrix: [
-        { category: "AI Collaboration", skills: ["LLM Prompt Engineering", "Autonomous Agent Orchestration"] },
-        { category: "Predictive Analytics", skills: ["Causal AI", "Real-time Emotion Prediction"] }
-      ],
-      certifiedEducation: [
-        { credential: "Post-Graduate Certificate in Prompt Architecture", institution: "Global AI Academy", focus: "Zero-shot reasoning", year: "2025" }
-      ],
-      professionalExperience: [
-        { title: "AI Process Transformation Specialist", organization: "OmniVerse Tech", duration: "July 2024 - Present", achievements: ["Replaced obsolete manual workflows with LLM orchestration.", "Created internal AI Readiness Score."] }
-      ],
-      projects: [
-        { title: "VeriPrompt Framework", description: "Authored a bias-testing framework for LLM-generated copy." }
-      ],
-      technicalTools: [
-        { category: "Frameworks", tools: "LangChain, AutoGPT" },
-        { category: "LLMs", tools: "ChatGPT, Claude, Gemini" }
-      ],
-      adaptabilityMetrics: [
-        "AI Literacy Score: 98th percentile",
-        "Learning Velocity: 4 new tools/month"
-      ],
-      languagesAndInterfaces: [
-        "Human Languages: English",
-        "Neural APIs: GPT-7 integration"
-      ],
-      philosophy: "I do not compete with AI. I compete with those who fear it."
-    });
+    return getContextualFallback();
   }
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -275,18 +280,7 @@ async function generateTransformation(prompt: string, maxRetries = 3) {
     } catch (error: any) {
       if (attempt === maxRetries) {
         console.error('Gemini API failed after retries, using fallback mock.', error);
-        return JSON.stringify({
-          newJobTitle: "AI Optimization Analyst",
-          professionalSynopsis: "AI-Augmented technical professional focused on system optimizations.",
-          futuristicSkillsMatrix: [{ category: "AI Tools", skills: ["Prompt Design"] }],
-          certifiedEducation: [{ credential: "AI Bootcamp", institution: "Tech Institute", focus: "Applied Analytics", year: "2026" }],
-          professionalExperience: [{ title: "Optimization Analyst", organization: "Global Corp", duration: "Jan 2025 - Present", achievements: ["Streamlined workflows"] }],
-          projects: [{ title: "Workflow Automation", description: "Deployed custom scripts" }],
-          technicalTools: [{ category: "LLMs", tools: "ChatGPT" }],
-          adaptabilityMetrics: ["High learning agility"],
-          languagesAndInterfaces: ["GPT integration"],
-          philosophy: "Always learning."
-        });
+        return getContextualFallback();
       }
       console.log(`Transformation Attempt ${attempt} failed, retrying...`);
       await new Promise(res => setTimeout(res, 2000 * attempt));

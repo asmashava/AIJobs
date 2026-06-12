@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter as Router, Route, Routes } from "react-router-dom";
 import { useState } from "react";
 import Layout from "./components/Layout";
 import ProfileForm from "./components/ProfileForm";
@@ -40,7 +40,7 @@ export default function App() {
 
   return (
     <AIProvider>
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true } as any}>
         <AIAssistantWidget />
         <AIPopupTips />
         <Routes>
@@ -132,7 +132,7 @@ export default function App() {
           />
         </Route>
       </Routes>
-      </BrowserRouter>
+      </Router>
     </AIProvider>
   );
 }
