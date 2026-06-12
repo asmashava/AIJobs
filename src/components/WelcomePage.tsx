@@ -82,7 +82,7 @@ export default function WelcomePage() {
     { label: "Software Eng.", src: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1000&auto=format&fit=crop" },
     { label: "Manufacturing", src: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1000&auto=format&fit=crop" },
     { label: "Logistics", src: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1000&auto=format&fit=crop" },
-    { label: "Copywriting", src: "https://images.unsplash.com/photo-1455390582262-044cdead27d8?q=80&w=1000&auto=format&fit=crop" },
+    { label: "Copywriting", src: "/src/assets/images/skilled_copywriter_1781287948407.jpg" },
     { label: "Tech Repair", src: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?q=80&w=1000&auto=format&fit=crop" },
     { label: "Legal Aide", src: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=1000&auto=format&fit=crop" },
     { label: "Translation", src: "https://images.unsplash.com/photo-1451226428352-cf66bf8a0317?q=80&w=1000&auto=format&fit=crop" },
