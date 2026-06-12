@@ -14,7 +14,7 @@ export function BlogGlobalITSummit() {
         <article className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
           <div className="h-[400px] overflow-hidden relative">
             <img 
-              src="/src/assets/images/it_summit_expo_1781280542744.jpg" 
+              src="/src/assets/images/kaziwai_presenter_banner_1781284280494.jpg" 
               alt="Global IT Summit Expo" 
               className="w-full h-full object-cover" 
             />
@@ -37,8 +37,11 @@ export function BlogGlobalITSummit() {
           <div className="p-8 md:p-12">
             <div className="prose prose-slate prose-lg max-w-none">
               
-              <p className="text-xl text-slate-600 font-medium leading-relaxed mb-10 border-l-4 border-[#D12B2E] pl-6 italic">
+              <p className="text-xl text-slate-600 font-medium leading-relaxed mb-6 border-l-4 border-[#D12B2E] pl-6 italic">
                 We were thrilled to showcase kJobs at the recent Global IT Summit. Our keynote covered the monumental shift from traditional hiring paradigms to algorithmic recruitment, powered by verifiable credentials and AI-driven skill matching.
+              </p>
+              <p className="text-slate-600 leading-relaxed mb-10">
+                Our presenter delivered an engaging session breaking down how AI is reshaping the job market.
               </p>
 
               <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
