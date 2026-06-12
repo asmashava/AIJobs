@@ -75,7 +75,7 @@ export default function PayPalCheckout(props: Props) {
         <div className="text-sm text-yellow-800 font-semibold mb-2">
           ⚠️ PayPal Client ID Not Configured
         </div>
-        <p className="text-xs text-yellow-700 mb-4">Set VITE_PAYPAL_CLIENT_ID in your environment variables to enable live PayPal checkout.</p>
+        <p className="text-xs text-yellow-700 mb-4">Set PAYPAL_CLIENT_ID in your environment variables to enable live PayPal checkout.</p>
         <button 
           onClick={async () => {
              // Mock bypass for testing when no client ID

@@ -366,8 +366,7 @@ app.post('/api/payments/paypal/create-order', async (req, res) => {
       return res.status(500).json({ error: 'PAYPAL_SECRET_KEY is not configured in server environment.' });
     }
 
-    const isSandbox = PAYPAL_CLIENT_ID.startsWith('sb-') || PAYPAL_CLIENT_ID.startsWith('sb');
-    const PAYPAL_API_BASE = !isSandbox ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+    const PAYPAL_API_BASE = 'https://api-m.paypal.com';
 
     // Generate access token
     const auth = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_SECRET_KEY}`).toString('base64');
@@ -444,8 +443,7 @@ app.post('/api/payments/paypal/capture-order', async (req, res) => {
       return res.status(500).json({ error: 'PAYPAL_SECRET_KEY is not configured in server environment.' });
     }
 
-    const isSandbox = PAYPAL_CLIENT_ID.startsWith('sb-') || PAYPAL_CLIENT_ID.startsWith('sb');
-    const PAYPAL_API_BASE = !isSandbox ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+    const PAYPAL_API_BASE = 'https://api-m.paypal.com';
 
     // Generate access token
     const auth = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_SECRET_KEY}`).toString('base64');
