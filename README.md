@@ -56,7 +56,7 @@
 
 | Resource | URL |
 |----------|-----|
-| Platform Overview | [kaziwai.com/platform](https://kaziwai.com/platform/) |
+| Platform Overview | [kaziwai.com/platform](https://kaziwai.com) |
 | Getting Started | [docs.kaziwai.com/docs/getting-started](https://docs.kaziwai.com/docs/getting-started/installation) |
 | API Reference | [docs.kaziwai.com/docs/api](https://docs.kaziwai.com/docs/api) |
 | Integrations | [toolkit.kaziwai.com](https://toolkit.kaziwai.com) |
@@ -68,7 +68,7 @@
 
 | Channel | Purpose |
 |---------|---------|
-| [Discord Chat](https://kaziwai.com/chat) | Real-time discussions and support |
+| [Discord Chat](https://kaziwai.com) | Real-time discussions and support |
 | [GitHub Issues](https://github.com/kaziwai/aijobs/issues) | Bug reports and feature requests |
 | [Website](https://kaziwai.com) | Project information and updates |
 
@@ -88,7 +88,7 @@ We welcome contributions across all repositories. See individual CONTRIBUTING.md
 
 ## Team
 
-Built by **[Kaziwai LLC](https://kaziwai.com/about/)**.
+Built by **[Kaziwai LLC](https://kaziwai.com)**.
 
 ---
 
@@ -101,7 +101,7 @@ All AIJobs repositories are licensed under the **BSD 3-Clause License**.
 ---
 
 <p align="center">
-  <a href="https://kaziwai.com/about/">Kaziwai LLC</a> ·
+  <a href="https://kaziwai.com">Kaziwai LLC</a> ·
   <a href="https://kaziwai.com">kaziwai.com</a> ·
   <a href="https://docs.kaziwai.com">docs.kaziwai.com</a> ·
   <a href="https://toolkit.kaziwai.com">toolkit.kaziwai.com</a> ·
