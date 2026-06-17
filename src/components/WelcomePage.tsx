@@ -526,13 +526,17 @@ export default function WelcomePage() {
              </p>
              <div className="flex flex-wrap justify-center md:justify-start gap-4">
                 <a 
-                  href="#" 
+                  href="https://play.google.com/store/apps/details?id=com.kaziwai.aijobs" 
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="transition-transform hover:scale-105 inline-block"
                 >
                   <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" className="h-14" />
                 </a>
                 <a 
-                  href="#" 
+                  href="https://apps.apple.com/us/app/aijobs/id000000000" 
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="transition-transform hover:scale-105 inline-block"
                 >
                   <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="Download on the App Store" className="h-14" />

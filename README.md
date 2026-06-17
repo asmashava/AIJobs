@@ -13,7 +13,7 @@
 ## Three-Layer Architecture
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/kaziwai/aijobs/.github/main/AIJobsArch.png" alt="AIJobs GCP Architecture" />
+  <img src="./AIJobsArch.png" alt="AIJobs GCP Architecture" />
 </p>
 
 | Layer | Name | Purpose |
