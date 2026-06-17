@@ -7,7 +7,18 @@ import fs from 'fs';
 import crypto from 'crypto-js';
 import url from 'url';
 import axios from 'axios';
+import nodemailer from 'nodemailer';
 import { jobMappings } from './src/jobMappingData';
+
+let emailTransporter: nodemailer.Transporter | null = null;
+nodemailer.createTestAccount().then((account) => {
+  emailTransporter = nodemailer.createTransport({
+    host: account.smtp.host,
+    port: account.smtp.port,
+    secure: account.smtp.secure,
+    auth: { user: account.user, pass: account.pass },
+  });
+}).catch(err => console.error("Failed to create ethereal account", err));
 
 class PayLink {
   config = {
@@ -76,7 +87,7 @@ function getAIClient() {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
 
 // In-Memory store for PostgreSQL Mock Requirement
 // "This Example 1 Job Profile is stored anonymously in Table 1: Non-AI Job Profiles using PostgreSQL DB."
@@ -87,6 +98,43 @@ const adminUsers = [
   { email: 'admin@kaziwai.com', password: 'changemenow', role: 'kadmin' },
   { email: 'kdba@kaziwai.com', password: 'changemenow', role: 'kdba' },
 ];
+
+app.post('/api/send-email', async (req, res) => {
+  const { emailAddress, pdfBase64 } = req.body;
+  if (!emailAddress || !pdfBase64) {
+    return res.status(400).json({ error: 'Missing emailAddress or pdf data' });
+  }
+
+  try {
+    const pdfBuffer = Buffer.from(pdfBase64.split(',')[1] || pdfBase64, 'base64');
+    
+    if (emailTransporter) {
+      const info = await emailTransporter.sendMail({
+        from: '"AIJobs" <no-reply@aijobs.com>',
+        to: emailAddress,
+        subject: 'Your Customized Career Transformation Path',
+        text: 'Hello, please find your AI-Agnostic Resume attached.',
+        html: '<p>Hello, please find your <b>AI-Agnostic Resume</b> attached.</p>',
+        attachments: [
+          {
+            filename: 'AI_Agnostic_Resume.pdf',
+            content: pdfBuffer,
+            contentType: 'application/pdf',
+          }
+        ]
+      });
+      console.log('Message sent: %s', info.messageId);
+      console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+      res.json({ success: true, previewUrl: nodemailer.getTestMessageUrl(info) });
+    } else {
+      console.warn('Email transporter not ready, mocking send.');
+      res.json({ success: true, mocked: true });
+    }
+  } catch (error: any) {
+    console.error('Email send failed:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
 
 app.post('/api/profile', async (req, res) => {
   try {

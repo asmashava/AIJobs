@@ -541,7 +541,7 @@ export default function WelcomePage() {
           </div>
           <div className="flex-1 flex justify-center items-center gap-8">
              <div className="bg-white p-6 rounded-3xl shadow-2xl transform rotate-3 border-2 border-yellow-400">
-               <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://kjobs.app" alt="QR Code" className="w-40 h-40 mix-blend-multiply" />
+               <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://kaziwai.com" alt="QR Code" className="w-40 h-40 mix-blend-multiply" />
                <p className="text-center text-slate-900 text-xs font-bold mt-4 uppercase tracking-widest">Scan to Download</p>
              </div>
           </div>

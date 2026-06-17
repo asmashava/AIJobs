@@ -95,6 +95,36 @@ export default function PaymentSuccess({
     }
   }, [setTransformedJob]);
 
+  const generatePDFBase64 = async (): Promise<string | null> => {
+    try {
+      const element = document.getElementById("resume-container");
+      if (!element) throw new Error("Resume container not found");
+      
+      // Give the dom a bit of time
+      await new Promise(r => setTimeout(r, 100));
+
+      const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false });
+      const imgData = canvas.toDataURL("image/png");
+      
+      // Calculate height to match aspect ratio
+      const pdfWidth = 210; // A4 width in mm
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      
+      // Create a custom size PDF to avoid cutting off
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: [pdfWidth, Math.max(pdfHeight, 297)]
+      });
+      
+      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+      return pdf.output('datauristring');
+    } catch (e) {
+      console.error("PDF Generation error", e);
+      return null;
+    }
+  };
+
   const handleSavePDF = async () => {
     if (isGeneratingPDF) return;
     setIsGeneratingPDF(true);
@@ -103,12 +133,16 @@ export default function PaymentSuccess({
       const element = document.getElementById("resume-container");
       if (!element) throw new Error("Resume container not found");
       
-      const canvas = await html2canvas(element, { scale: 2, useCORS: true });
+      const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false });
       const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4");
-      
-      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfWidth = 210;
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: [pdfWidth, Math.max(pdfHeight, 297)]
+      });
       
       pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
       pdf.save("AI_Agnostic_Resume.pdf");
@@ -121,18 +155,35 @@ export default function PaymentSuccess({
     }
   };
 
-  const handleSendEmail = (e: React.FormEvent) => {
+  const handleSendEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailAddress) return;
     setEmailStatus("sending");
-    setTimeout(() => {
+    try {
+      const pdfBase64 = await generatePDFBase64();
+      if (!pdfBase64) throw new Error("Failed to generate PDF");
+
+      const res = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ emailAddress, pdfBase64 })
+      });
+
+      if (!res.ok) throw new Error("Failed to send email");
+
       setEmailStatus("sent");
       setTimeout(() => {
         setShowEmailModal(false);
         setEmailStatus("idle");
         setEmailAddress("");
-      }, 2000);
-    }, 1500);
+      }, 3000);
+    } catch (error) {
+      console.error("Failed to send email", error);
+      alert("Failed to send the email report. Please try again.");
+      setEmailStatus("idle");
+    }
   };
 
   return (
